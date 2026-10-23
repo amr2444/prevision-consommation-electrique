@@ -1,10 +1,10 @@
 # Prévision de la consommation électrique d'un bâtiment
 
 ## Équipe
-- Benlaama Issam
+- EL Belloaui Amr
 - EL Younessi Soulaimane
+- Benlaama Issam
 - El Berrani Salaheddine
-- amr2444
 
 ## Installation
-À compléter (S3).
+À faire au fur et à mesurz des séances.
