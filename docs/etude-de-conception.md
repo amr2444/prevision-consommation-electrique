@@ -25,7 +25,7 @@ Il s'agit d'un problème de **régression sur série temporelle**.
 
 ## 3. Données
 
-**Source envisagée :** *à confirmer avec l'enseignant.* Proposition : un bâtiment du jeu de données public **Building Data Genome Project 2** (relevés horaires de compteurs électriques de bâtiments réels, avec données météo associées).
+**Source envisagée :*** Proposition : un bâtiment du jeu de données public **Building Data Genome Project 2** (relevés horaires de compteurs électriques de bâtiments réels, avec données météo associées).
 
 | Variable | Type | Rôle |
 |---|---|---|
