@@ -39,10 +39,29 @@ prevision-consommation-electrique/
 └── .github/workflows/ci.yml
 ```
 
+## Données
+
+Bâtiment **Hog_office_Betsy** (bureaux, ~23 000 m², fuseau US/Central) du jeu de données public
+[Building Data Genome Project 2](https://github.com/buds-lab/building-data-genome-project-2) :
+consommation électrique horaire sur 2016–2017 et température extérieure du site.
+
 ## Installation
 
-À compléter (S3).
+Python 3.11 à 3.13. Depuis la racine du dépôt (PowerShell) :
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+```
+
+Si PowerShell refuse d'activer l'environnement : `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, puis relancer l'activation.
 
 ## Commandes
 
-À compléter au fil des séances.
+Dans l'ordre :
+
+```powershell
+python -m monprojet.data     # télécharge les données (≈195 Mo, une seule fois) et crée data/batiment.csv
+python -m monprojet.train    # entraîne, évalue, sauvegarde models/modele.joblib et models/metriques.json
+```
