@@ -1,7 +1,28 @@
+# À chaque push sur main et à chaque pull request : style, tests, image Docker.
+# Les tests fabriquent un faux bâtiment : la CI ne télécharge pas les 195 Mo de données.
 name: CI
-on: workflow_dispatch
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
 jobs:
-  placeholder:
+  test:
     runs-on: ubuntu-latest
     steps:
-      - run: echo 'CI a completer en S8'
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: ruff check monprojet tests ui
+      - run: python -m pytest
+
+  image:
+    needs: test                  # seulement si les tests sont verts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: docker build -t prevision-conso:ci .
