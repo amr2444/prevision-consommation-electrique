@@ -129,3 +129,7 @@ dvc push                            # un coéquipier fera : git pull puis dvc pu
 | `docs/adr/001-seuil.md` | le modèle doit battre la baseline « J-7 » d'au moins 10 % de MAE |
 | `docs/adr/002-validation.md` | découpage chronologique 2016 / S1 2017 / S2 2017, variables d'au moins 24 h |
 | `docs/adr/003-api-et-securite.md` | une date en entrée, clé dans `X-API-Key`, codes d'erreur |
+
+## Travaux pratiques
+
+Le dossier [`TP/`](TP/) contient les travaux pratiques du cours, sur l'exemple MaintAI (prédiction de panne) : TP0 (études de conception), TP1 (API FastAPI), TP2 (clé API, CORS), TP3 (Streamlit), TP4 (package), TP5 (MLflow, DVC), TP6 (Docker), TP7 (CI, surveillance, déploiement), TP8 (LLM, recherche par le sens). Chaque TP contient son compte rendu (`COMPTE_RENDU.md`) et ses décisions d'architecture (`docs/adr/`).
