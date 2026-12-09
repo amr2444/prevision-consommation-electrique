@@ -43,3 +43,15 @@ TROU_MAX_INTERPOLATION = 6  # on bouche les trous de 6 h maximum
 SEUIL_GAIN_MAE = 0.10  # le modèle doit battre la baseline d'au moins 10 %
 
 GRAINE = 42
+
+
+# --- API (lus à chaque appel : les tests peuvent les changer) ----------------
+def cle_api() -> str | None:
+    """La clé que les clients doivent présenter (fichier .env, jamais dans Git)."""
+    return os.getenv("API_KEY") or None
+
+
+def origines_cors() -> list[str]:
+    """Les pages web autorisées à appeler l'API depuis un navigateur."""
+    brut = os.getenv("CORS_ORIGINS", "http://localhost:8501,http://127.0.0.1:8501")
+    return [o.strip() for o in brut.split(",") if o.strip()]

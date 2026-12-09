@@ -23,7 +23,7 @@ FEATURES = [
     "mois",
     "week_end",
     "ferie",
-    *[f"lag_{l}" for l in config.LAGS],
+    *[f"lag_{d}" for d in config.LAGS],
     "moyenne_24h",
     "moyenne_7j",
 ]
@@ -117,9 +117,23 @@ def nettoyer(df: pd.DataFrame) -> pd.DataFrame:
 
     df.loc[df[CIBLE] < 0, CIBLE] = float("nan")
     lim = config.TROU_MAX_INTERPOLATION
-    df[CIBLE] = df[CIBLE].interpolate(limit=lim, limit_area="inside")
-    df["temperature"] = df["temperature"].interpolate(limit=lim, limit_area="inside")
+    df[CIBLE] = _boucher_petits_trous(df[CIBLE], lim)
+    df["temperature"] = _boucher_petits_trous(df["temperature"], lim)
     return df
+
+
+def _boucher_petits_trous(serie: pd.Series, taille_max: int) -> pd.Series:
+    """Interpole uniquement les trous de `taille_max` heures au plus.
+
+    Attention : interpolate(limit=6) ne suffit pas, il remplit les 6 premières
+    heures de n'importe quel trou, même d'une semaine. Ici, un long trou reste
+    entièrement vide (ces heures seront ensuite écartées par preparer()).
+    """
+    manquant = serie.isna()
+    numero_trou = (~manquant).cumsum()                       # même numéro pour toutes les heures d'un trou
+    taille_trou = manquant.groupby(numero_trou).transform("sum")
+    remplie = serie.interpolate(limit_area="inside")
+    return remplie.where(~manquant | (taille_trou <= taille_max))
 
 
 # --------------------------------------------------------------------------
@@ -144,8 +158,8 @@ def ajouter_features(df: pd.DataFrame) -> pd.DataFrame:
     jours_feries = USFederalHolidayCalendar().holidays(idx.min(), idx.max())
     df["ferie"] = idx.normalize().isin(jours_feries).astype(int)
 
-    for l in config.LAGS:
-        df[f"lag_{l}"] = df[CIBLE].shift(l)
+    for d in config.LAGS:
+        df[f"lag_{d}"] = df[CIBLE].shift(d)
 
     passe = df[CIBLE].shift(config.HORIZON)
     df["moyenne_24h"] = passe.rolling(24).mean()
