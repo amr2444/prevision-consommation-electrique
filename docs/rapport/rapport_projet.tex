@@ -434,6 +434,11 @@ Les \textbf{tests de comportement} se distinguent des tests unitaires : le code 
 \section{Docker}
 L'image (\code{python:3.11-slim}) contient le code et les bibliothèques figées, installées \emph{avant} la copie du code pour profiter du cache des couches. Les données, le modèle et la clé n'y entrent pas : ils arrivent au lancement, par des volumes en lecture seule et par \code{.env}. \code{docker compose up -d --build} lance l'API (port 8000) et l'interface (port 8501), qui joint l'API par le nom de son service (\code{http://api:8000}). L'application tourne avec un utilisateur sans droits (\code{USER app}), pas en root. L'API a un contrôle de santé (\code{/health}) : l'interface ne démarre que lorsqu'elle est prête (\code{depends\_on} avec \code{service\_healthy}), et \code{docker compose ps} affiche son état.
 
+\section{Déploiement}
+Le dossier \code{deploy/} contient une image de déploiement en ligne : un seul conteneur, qui copie les données préparées du bâtiment (\code{deploy/batiment.csv}, environ 1~Mo), entraîne le modèle pendant la construction (le critère de 10\,\% est vérifié à ce moment), puis lance l'API en interne et l'interface sur le port donné par l'hébergeur. La clé arrive par une variable d'environnement, jamais par le code.
+
+Les offres gratuites que nous avons essayées demandent aujourd'hui une carte bancaire (Render) ou font payer les conteneurs Docker (Hugging Face Spaces) ; nous n'avons donc pas d'adresse permanente. Pour la soutenance, l'application tourne avec \code{docker compose up} sur notre PC, et un tunnel Cloudflare lui donne une adresse publique en \code{https} le temps de la démonstration. L'image de \code{deploy/} est prête à être déployée sur n'importe quel hébergeur de conteneurs.
+
 \section{Versionnement des données (DVC)}
 \label{sec:dvc}
 \code{data/batiment.csv} ne va pas dans Git. DVC le range dans un cache puis dans un stockage, et Git ne garde qu'un reçu de quelques lignes (empreinte md5 et taille). Un coéquipier récupère exactement les mêmes données avec \code{git pull} puis \code{dvc pull}, sans relancer le téléchargement.
@@ -469,7 +474,7 @@ Prévision & 24 prédictions par jour demandé, calculées en mémoire ; aucun s
 Appels à un LLM & \textbf{aucun} : le projet n'utilise pas de modèle de langage, donc ni coût par requête ni dépendance à un fournisseur \\
 Intégration continue & GitHub Actions, gratuit pour un dépôt public : tests en 43~s et construction de l'image en 55~s par push \\
 Docker & construction complète de l'image en 197~s sur notre PC, puis quelques secondes quand seules les couches du code changent \\
-Hébergement & un seul petit serveur suffit (API et interface dans deux conteneurs, même image) \\
+Hébergement & un seul petit serveur suffit (512~Mo de mémoire pour l'API et l'interface) ; les offres gratuites demandent une carte bancaire, d'où une démonstration depuis notre PC \\
 \bottomrule
 \end{tabularx}
 \end{center}
