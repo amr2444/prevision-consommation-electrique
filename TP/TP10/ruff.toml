@@ -1,0 +1,3 @@
+# Le TP10 garde les règles ruff par défaut du cours.
+# Sans ce fichier, ruff remonte au ruff.toml du projet (racine du dépôt), plus strict.
+target-version = "py311"
