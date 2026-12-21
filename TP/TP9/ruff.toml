@@ -1,0 +1,2 @@
+# Le TP9 garde les regles ruff par defaut du cours, sans remonter au ruff.toml du projet.
+target-version = "py311"
