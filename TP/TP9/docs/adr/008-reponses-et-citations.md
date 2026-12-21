@@ -15,12 +15,12 @@ Pour les citations : laisser le modèle écrire les sources dans le texte (invé
 ## Mesures
 | | Nos mesures | Référence du polycopié |
 |---|---|---|
-| 5 questions jugées à la main (3 du corpus, 2 hors corpus) : justes / fausses citées / « Je ne trouve pas » | [À COMPLÉTER] | 15 du corpus : 10 justes, 3 fausses citées, 2 abandons ; 5 hors corpus : 4 « Je ne trouve pas » |
-| Meilleur cosinus des questions du corpus | [À COMPLÉTER] | 0,415 à 0,733 |
-| Meilleur cosinus des questions hors corpus | [À COMPLÉTER, avec `python -m maintai.rag.index --question "..."`] | 0,198 à 0,616 |
-| Temps d'une réponse | [À COMPLÉTER] | 10 à 40 s ; ≈ 3,5 s sans morceau retenu |
+| 5 questions jugées à la main (3 du corpus, 2 hors corpus) : justes / fausses citées / « Je ne trouve pas » | Corpus : 1 juste, 2 fausses citées, 0 abandon ; hors corpus : 1 « Je ne trouve pas », 1 réponse à côté | 15 du corpus : 10 justes, 3 fausses citées, 2 abandons ; 5 hors corpus : 4 « Je ne trouve pas » |
+| Meilleur cosinus des questions du corpus | non mesuré (nous reprenons 0,415 à 0,733) | 0,415 à 0,733 |
+| Meilleur cosinus des questions hors corpus | capitale du Maroc : **0,198** ; batterie de chariot : **0,488** | 0,198 à 0,616 |
+| Temps d'une réponse | 14,3 à 32,7 s ; **4,5 s** sans morceau retenu | 10 à 40 s ; ≈ 3,5 s sans morceau retenu |
 
-Les deux familles de cosinus se chevauchent : aucun seuil ne les sépare parfaitement.
+Les deux familles de cosinus se chevauchent : aucun seuil ne les sépare parfaitement. Notre mesure le confirme : la capitale (0,198) est écartée par le seuil, mais la batterie (0,488) le franchit, car le manuel parle bien des batteries de chariot (leur charge, pas leur durée de vie). Le modèle a alors répondu à côté (« une charge dure huit heures ») au lieu d'appliquer la règle 2. Pour l'écarter par le seuil, il faudrait monter au-dessus de 0,488, ce qui ferait perdre des questions du corpus (la plus faible est à 0,415).
 
 ## Décision
 - **k = 3** morceaux de 150 mots (cohérent avec l'ADR 007 du TP8).
