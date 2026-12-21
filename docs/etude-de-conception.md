@@ -1,7 +1,7 @@
 # Étude de conception
 
 **Projet :** Prévision de la consommation électrique d'un bâtiment
-**Équipe :** El Bellaloui Amr, Benlaama Issam, EL Younessi Soulaimane, El Berrani Salaheddine
+**Équipe :** EL BELLAOUI Amr, Benlaama Issam, EL Younessi Soulaimane, El Berrani Salaheddine
 
 ---
 
@@ -25,7 +25,7 @@ Il s'agit d'un problème de **régression sur série temporelle**.
 
 ## 3. Données
 
-**Source envisagée :** *à confirmer avec l'enseignant.* Proposition : un bâtiment du jeu de données public **Building Data Genome Project 2** (relevés horaires de compteurs électriques de bâtiments réels, avec données météo associées).
+**Source envisagée :** Proposition : un bâtiment du jeu de données public **Building Data Genome Project 2** (relevés horaires de compteurs électriques de bâtiments réels, avec données météo associées).
 
 | Variable | Type | Rôle |
 |---|---|---|
@@ -94,9 +94,27 @@ données (data/)  →  monprojet/data.py   →  monprojet/train.py  →  models/
 
 ## 8. Répartition du travail
 
+Pour des raisons techniques (machines indisponibles pendant une grande partie du projet), la répartition prévue au départ a été adaptée.
+
 | Membre | Parties |
 |---|---|
-| El Bellaloui Amr | structure du dépôt, étude de conception, `config.py`, `data.py`, `train.py`, `predict.py`, API, CI |
-| Benlaama Issam | notebooks d'exploration, ADR (seuil, validation) |
-| EL Younessi Soulaimane | interface Streamlit, Dockerfile, docker-compose |
-| El Berrani Salaheddine | tests pytest, DVC |
+| EL BELLAOUI Amr | structure du dépôt, étude de conception, `config.py`, `data.py`, exploration (notebook), `train.py`, `predict.py`, API, CI, ADR, DVC |
+| EL YOUNESSI Soulaimane | interface Streamlit (`ui/`), Dockerfile, docker-compose, tests de comportement, de l'interface et de Docker |
+| BENLAAMA Issam | tests des données et du modèle (`test_data.py`, `test_train.py`, `test_predict.py`) |
+| EL BERRANI Salaheddine | tests de l'API (`test_api.py`) et validation de l'installation en suivant le README |
+
+## 9. Ce qui a changé entre la conception et la réalisation
+
+Cette étude a été écrite au début du projet. Voici ce que la réalisation a précisé ou modifié, et pourquoi.
+
+| Prévu | Réalisé | Raison |
+|---|---|---|
+| un bâtiment du BDG2, à choisir | `Hog_office_Betsy`, bureaux, 2016-2017, 17 544 heures | un immeuble de bureaux, avec deux ans de relevés horaires et la météo de son site |
+| température, humidité et autres variables météo | température seule | un modèle plus simple pour commencer ; l'humidité et la température prévue restent des perspectives |
+| lags H-24 et H-168 | lags H-24, H-48 et H-168, moyennes sur 24 h et 7 jours décalées de 24 h | aucune variable ne doit avoir moins de 24 h (horizon de prévision) |
+| Random Forest ou Gradient Boosting | régression linéaire et *gradient boosting* (`HistGradientBoostingRegressor`) | le gradient boosting est rapide et gère les effets non linéaires ; choisi sur la validation (MAE 105,81 contre 142,34) |
+| découpage temporel plus `TimeSeriesSplit` | découpage 2016 / 1er semestre 2017 / 2e semestre 2017, sans `TimeSeriesSplit` | une seule période de test, assumée dans les limites du rapport |
+| critère : −10 % de MAE face à la baseline | **−45,2 %** sur le test (MAE 181,45 contre 330,89) : modèle accepté | — |
+| route `/predict` | `POST /v1/prevision` (une date → 24 heures), `GET /health`, clé `X-API-Key` | une date suffit, l'API lit l'historique elle-même (ADR 003) |
+| tests pytest | 47 tests sur un faux bâtiment, dont des tests de comportement du modèle, de l'interface et de Docker | les tests tournent partout, sans télécharger les 195 Mo |
+| Docker et CI | image sans root avec contrôle de santé ; CI GitHub Actions (ruff, pytest, image) à chaque push | — |
