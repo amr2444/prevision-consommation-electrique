@@ -116,5 +116,5 @@ Cette étude a été écrite au début du projet. Voici ce que la réalisation a
 | découpage temporel plus `TimeSeriesSplit` | découpage 2016 / 1er semestre 2017 / 2e semestre 2017, sans `TimeSeriesSplit` | une seule période de test, assumée dans les limites du rapport |
 | critère : −10 % de MAE face à la baseline | **−45,2 %** sur le test (MAE 181,45 contre 330,89) : modèle accepté | — |
 | route `/predict` | `POST /v1/prevision` (une date → 24 heures), `GET /health`, clé `X-API-Key` | une date suffit, l'API lit l'historique elle-même (ADR 003) |
-| tests pytest | 47 tests sur un faux bâtiment, dont des tests de comportement du modèle, de l'interface et de Docker | les tests tournent partout, sans télécharger les 195 Mo |
+| tests pytest | 51 tests sur un faux bâtiment, dont des tests de comportement du modèle, de l'interface, de Docker et de la fiche du modèle | les tests tournent partout, sans télécharger les 195 Mo |
 | Docker et CI | image sans root avec contrôle de santé ; CI GitHub Actions (ruff, pytest, image) à chaque push | — |
