@@ -1,5 +1,6 @@
-# Image de l'application : le code et ses bibliothèques, sans les données ni le modèle.
-# Construire : docker build -t prevision-conso:0.2.0 .
+# Image de l'application : le code et ses bibliothèques, sans les données, le modèle ni le secret.
+# Construire : docker build -t prevision-conso:local .
+# La même image sert l'API (CMD ci-dessous) et l'interface (commande remplacée dans docker-compose.yml).
 FROM python:3.11-slim
 
 WORKDIR /app
@@ -14,8 +15,13 @@ COPY ui ./ui
 
 # Le modèle et les données arrivent au lancement par des volumes (docker-compose.yml)
 ENV DOSSIER_DATA=/app/data \
-    DOSSIER_MODELS=/app/models
+    DOSSIER_MODELS=/app/models \
+    PYTHONUNBUFFERED=1
 
-EXPOSE 8000
+# Sécurité : l'application ne tourne pas en root dans le conteneur
+RUN useradd --create-home --uid 1000 app
+USER app
+
+EXPOSE 8000 8501
 # 0.0.0.0 : écouter toutes les interfaces, sinon l'API est injoignable depuis l'extérieur du conteneur
 CMD ["uvicorn", "monprojet.api.main:app", "--host", "0.0.0.0", "--port", "8000"]
