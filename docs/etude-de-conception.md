@@ -1,7 +1,7 @@
 # Étude de conception
 
 **Projet :** Prévision de la consommation électrique d'un bâtiment
-**Équipe :** EL BELLAOUI Amr, Benlaama Issam, EL Younessi Soulaimane, El Berrani Salaheddine
+**Équipe :** El Bellaloui Amr, Benlaama Issam, EL Younessi Soulaimane, El Berrani Salaheddine
 
 ---
 
@@ -25,7 +25,7 @@ Il s'agit d'un problème de **régression sur série temporelle**.
 
 ## 3. Données
 
-**Source envisagée :** Proposition : un bâtiment du jeu de données public **Building Data Genome Project 2** (relevés horaires de compteurs électriques de bâtiments réels, avec données météo associées).
+**Source envisagée :** *à confirmer avec l'enseignant.* Proposition : un bâtiment du jeu de données public **Building Data Genome Project 2** (relevés horaires de compteurs électriques de bâtiments réels, avec données météo associées).
 
 | Variable | Type | Rôle |
 |---|---|---|
@@ -96,7 +96,7 @@ données (data/)  →  monprojet/data.py   →  monprojet/train.py  →  models/
 
 | Membre | Parties |
 |---|---|
-| EL BELLAOUI Amr | structure du dépôt, étude de conception, `config.py`, `data.py`, `train.py`, `predict.py`, API, CI |
+| El Bellaloui Amr | structure du dépôt, étude de conception, `config.py`, `data.py`, `train.py`, `predict.py`, API, CI |
 | Benlaama Issam | notebooks d'exploration, ADR (seuil, validation) |
 | EL Younessi Soulaimane | interface Streamlit, Dockerfile, docker-compose |
 | El Berrani Salaheddine | tests pytest, DVC |
