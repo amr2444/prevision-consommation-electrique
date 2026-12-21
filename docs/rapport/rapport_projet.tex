@@ -61,8 +61,8 @@
 \sloppy
 
 % ---------- À personnaliser ----------
-\newcommand{\etablissement}{[Établissement]}
-\newcommand{\enseignant}{[Nom de l'enseignant]}
+\newcommand{\etablissement}{École Marocaine des Sciences de l'Ingénieur (EMSI)}
+\newcommand{\enseignant}{Pr.~Fouad Agramelal}
 \newcommand{\depot}{\url{https://github.com/amr2444/prevision-consommation-electrique}}
 
 \begin{document}
@@ -102,7 +102,7 @@ Un bâtiment de bureaux consomme beaucoup plus d'électricité en journée qu'en
 
 Ce projet prévoit, heure par heure, la consommation électrique d'un jour donné pour un bâtiment réel : \emph{Hog\_office\_Betsy}, un immeuble de bureaux d'environ 23\,000~m² du jeu de données public \emph{Building Data Genome Project~2} (2016--2017). Le modèle s'appuie sur le calendrier, la température et la consommation passée (au moins 24~h avant l'heure prévue). Il est choisi sur une période de validation, puis mesuré une seule fois sur une période de test qu'il n'a jamais vue.
 
-Sur le second semestre 2017, le modèle retenu (\emph{gradient boosting}) commet une erreur moyenne de \textbf{181~kWh par heure}, contre \textbf{331~kWh} pour la méthode naïve qui recopie la semaine précédente : \textbf{45\,\% d'erreur en moins}, bien au-delà du seuil de 10\,\% que nous nous étions fixé avant le test. Le modèle est servi par une API REST protégée par une clé, consulté dans une interface Streamlit, testé automatiquement (26 tests) à chaque modification, conteneurisé avec Docker et versionné, données comprises, avec Git et DVC.
+Sur le second semestre 2017, le modèle retenu (\emph{gradient boosting}) commet une erreur moyenne de \textbf{181~kWh par heure}, contre \textbf{331~kWh} pour la méthode naïve qui recopie la semaine précédente : \textbf{45\,\% d'erreur en moins}, bien au-delà du seuil de 10\,\% que nous nous étions fixé avant le test. Le modèle est servi par une API REST protégée par une clé, consulté dans une interface Streamlit, testé automatiquement (51 tests, dont des tests du comportement du modèle) à chaque modification, conteneurisé avec Docker et versionné, données comprises, avec Git et DVC.
 
 \tableofcontents
 
@@ -142,9 +142,9 @@ Le projet suit le cycle de vie complet d'une application intelligente, en repren
 Le projet a son propre dépôt (\depot). Chaque évolution est développée sur une branche, puis fusionnée dans \code{main} après passage de l'intégration continue.
 
 \begin{lstlisting}
-monprojet/          config.py, data.py, train.py, predict.py, api/
-ui/app.py           interface Streamlit
-tests/              26 tests pytest (faux bâtiment, sans téléchargement)
+monprojet/        config.py, data.py, train.py, predict.py, api/
+ui/                 interface Streamlit (app.py, affichage.py)
+tests/              51 tests pytest (faux bâtiment, sans téléchargement)
 notebooks/          exploration des données
 docs/               étude de conception, décisions d'architecture (ADR)
 Dockerfile, docker-compose.yml, requirements.txt
@@ -398,13 +398,13 @@ Les contrôles s'enchaînent dans un ordre fixe, et le premier qui échoue donne
 \paragraph{Sécurité.} La clé voyage dans l'en-tête \code{X-API-Key} (et non dans l'URL, recopiée dans les journaux), elle est lue dans \code{.env} (jamais dans Git ni dans l'image Docker) et comparée avec \code{secrets.compare\_digest}. CORS n'autorise que l'interface. \code{/health} reste public pour la surveillance. Le schéma Pydantic refuse les champs inconnus et les dates impossibles (30 février).
 
 \section{L'interface Streamlit}
-L'utilisateur choisit un jour, saisit la clé et clique sur « Prévoir ». L'interface affiche le total prévu, le pic et son heure, la MAE du jour comparée à celle de la baseline, la courbe des trois séries (figure~\ref{fig:jour}) et le tableau heure par heure. Si l'API est arrêtée, si la clé est fausse ou si la date est hors des données, un message clair indique quoi faire.
+L'utilisateur choisit un jour, saisit la clé et clique sur « Prévoir ». L'interface affiche le total prévu, le pic et son heure, la MAE du jour comparée à celle de la baseline, la courbe des trois séries (figure~\ref{fig:jour}) et le tableau heure par heure, que l'on peut télécharger en CSV. Tant qu'aucune clé n'est saisie, le bouton reste grisé. Si l'API est arrêtée, si la clé est refusée (401) ou si la date est hors des données, un message clair indique quoi faire. La mise en forme des résultats (tableau, MAE du jour, format des kWh) est séparée de l'affichage, dans \code{ui/affichage.py}, pour pouvoir être testée sans Streamlit.
 
 % =====================================================================
 \chapter{Qualité et industrialisation}
 
 \section{Tests automatiques}
-Les 26 tests (\code{pytest}) fabriquent un \textbf{faux bâtiment} de deux ans (rythme de bureau, effet de la température, bruit) : ils ne téléchargent jamais les 195~Mo, ce qui permet de les lancer partout, y compris dans la CI.
+Les 51 tests (\code{pytest}) fabriquent un \textbf{faux bâtiment} de deux ans (rythme de bureau, effet de la température, bruit) : ils ne téléchargent jamais les 195~Mo, ce qui permet de les lancer partout, y compris dans la CI. Ils ne demandent ni API lancée, ni Docker : l'API est testée avec le client de test de FastAPI, l'interface avec \code{AppTest} de Streamlit et une fausse API.
 
 \begin{center}
 \begin{tabularx}{\linewidth}{@{}l c L@{}}
@@ -415,17 +415,24 @@ Les 26 tests (\code{pytest}) fabriquent un \textbf{faux bâtiment} de deux ans (
 \code{test\_train.py} & 3 & métriques calculées à la main, modèle meilleur que la baseline et sauvegardé, choix sur la validation \\
 \code{test\_predict.py} & 6 & 24 heures, période signalée, dates sans historique refusées, modèle absent \\
 \code{test\_api.py} & 11 & \code{/health}, prévision avec clé, 401, 422 (date absente, impossible, texte, champ en trop), 404, 503 \\
+\code{test\_comportement.py} & 6 & ce que le modèle a appris : plus le jour que la nuit, moins le samedi, pic aux heures de bureau, même résultat quel que soit l'ordre des colonnes, valeurs plausibles \\
+\code{test\_ui.py} & 4 & mise en forme : tableau de 24 heures, MAE du jour calculée à la main, format des kWh \\
+\code{test\_ui\_app.py} & 4 & l'interface exécutée par Streamlit : API injoignable, bouton grisé sans clé, prévision affichée, clé refusée \\
+\code{test\_docker.py} & 7 & image sans secret ni données, pas de root, mêmes versions qu'en développement, contrôle de santé \\
+\code{test\_model\_card.py} & 4 & la fiche du modèle (\code{docs/model\_card.md}) est complète et dit la même chose que le code : version, seuil, bâtiment, variables \\
+\midrule
+\textbf{Total} & \textbf{51} & \\
 \bottomrule
 \end{tabularx}
 \end{center}
 
-\code{ruff} vérifie en plus le style et les erreurs simples.
+Les \textbf{tests de comportement} se distinguent des tests unitaires : le code peut être juste et le modèle avoir mal appris (nouvelles données, autre hyperparamètre). Ils vérifient donc ce que l'on attend d'un bureau, sur le faux bâtiment où ce comportement est connu. \code{ruff} vérifie en plus le style et les erreurs simples.
 
 \section{Intégration continue}
 À chaque push et à chaque pull request, GitHub Actions (\code{.github/workflows/ci.yml}) installe les versions figées, lance \code{ruff} et \code{pytest}, puis, seulement si les tests sont verts, construit l'image Docker. On ne fusionne dans \code{main} qu'une pull request verte.
 
 \section{Docker}
-L'image (\code{python:3.11-slim}) contient le code et les bibliothèques figées, installées \emph{avant} la copie du code pour profiter du cache des couches. Les données, le modèle et la clé n'y entrent pas : ils arrivent au lancement, par des volumes en lecture seule et par \code{.env}. \code{docker compose up -d --build} lance l'API (port 8000) et l'interface (port 8501), qui joint l'API par le nom de son service (\code{http://api:8000}).
+L'image (\code{python:3.11-slim}) contient le code et les bibliothèques figées, installées \emph{avant} la copie du code pour profiter du cache des couches. Les données, le modèle et la clé n'y entrent pas : ils arrivent au lancement, par des volumes en lecture seule et par \code{.env}. \code{docker compose up -d --build} lance l'API (port 8000) et l'interface (port 8501), qui joint l'API par le nom de son service (\code{http://api:8000}). L'application tourne avec un utilisateur sans droits (\code{USER app}), pas en root. L'API a un contrôle de santé (\code{/health}) : l'interface ne démarre que lorsqu'elle est prête (\code{depends\_on} avec \code{service\_healthy}), et \code{docker compose ps} affiche son état.
 
 \section{Versionnement des données (DVC)}
 \label{sec:dvc}
@@ -449,6 +456,25 @@ L'image (\code{python:3.11-slim}) contient le code et les bibliothèques figées
 \bottomrule
 \end{tabularx}
 \end{center}
+
+\section{Coût}
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l L@{}}
+\toprule
+\textbf{Poste} & \textbf{Ce que nous avons mesuré ou constaté} \\
+\midrule
+Données & 195~Mo téléchargés une seule fois, puis 17\,544 heures gardées pour un bâtiment ; stockage DVC local \\
+Entraînement & \textbf{36~s} au total sur notre portable, sans carte graphique (\code{python -m monprojet.train} : chargement, variables, deux modèles, validation et test) \\
+Prévision & 24 prédictions par jour demandé, calculées en mémoire ; aucun service payant \\
+Appels à un LLM & \textbf{aucun} : le projet n'utilise pas de modèle de langage, donc ni coût par requête ni dépendance à un fournisseur \\
+Intégration continue & GitHub Actions, gratuit pour un dépôt public : tests en 43~s et construction de l'image en 55~s par push \\
+Docker & construction complète de l'image en 197~s sur notre PC, puis quelques secondes quand seules les couches du code changent \\
+Hébergement & un seul petit serveur suffit (API et interface dans deux conteneurs, même image) \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Le coût d'exploitation est donc faible : l'essentiel est le temps humain de suivi (vérifier l'erreur réelle et réentraîner quand elle augmente).
 
 \section{Risques}
 \begin{center}
@@ -481,15 +507,17 @@ Ajouter l'humidité et la température prévue ; tester d'autres bâtiments du B
 % =====================================================================
 \chapter{Organisation du travail}
 
+Pour des raisons techniques (machines indisponibles pendant une grande partie du projet), la répartition a été adaptée : BENLAAMA Issam et EL BERRANI Salaheddine ont été responsables de la partie tests.
+
 \begin{center}
 \begin{tabularx}{\linewidth}{@{}l L@{}}
 \toprule
 \textbf{Membre} & \textbf{Parties} \\
 \midrule
-EL BELLAOUI Amr & structure du dépôt, étude de conception, \code{config.py}, \code{data.py}, \code{train.py}, \code{predict.py}, API, intégration continue \\
-BENLAAMA Issam & exploration des données (notebook), décisions d'architecture (ADR 001 seuil, ADR 002 validation) \\
-EL YOUNESSI Soulaimane & interface Streamlit, Dockerfile, docker-compose \\
-EL BERRANI Salaheddine & tests pytest, versionnement des données (DVC) \\
+EL BELLAOUI Amr & structure du dépôt, étude de conception, données (\code{config.py}, \code{data.py}), exploration (notebook), modèle (\code{train.py}), prévision (\code{predict.py}), API, intégration continue, décisions d'architecture (ADR), versionnement des données (DVC) \\
+EL YOUNESSI Soulaimane & interface Streamlit (\code{ui/}), Docker (\code{Dockerfile}, \code{docker-compose.yml}), tests de comportement, de l'interface et de Docker \\
+BENLAAMA Issam & tests des données et du modèle (\code{test\_data.py}, \code{test\_train.py}, \code{test\_predict.py}) \\
+EL BERRANI Salaheddine & tests de l'API (\code{test\_api.py} : codes 200, 401, 404, 422, 503) et validation de l'installation en suivant le README \\
 \bottomrule
 \end{tabularx}
 \end{center}
