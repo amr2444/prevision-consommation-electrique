@@ -1,3 +1,5 @@
+**Horodatage :** lundi 21 décembre 2026, 15:13 (UTC+1)
+
 # Compte rendu · TP10 : MaintAI 1.0, mesuré, expliqué, documenté
 
 **Groupe :** prevision-consommation-electrique  ·  **Membres :** EL BELLAOUI Amr, BENLAAMA Issam, EL YOUNESSI Soulaimane, EL BERRANI Salaheddine  ·  **Date :** 21/12/2026
