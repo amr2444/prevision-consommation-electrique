@@ -18,6 +18,7 @@
 \usepackage{microtype}
 \usepackage{amsmath}
 \usepackage{xcolor}
+\usepackage{graphicx}
 \usepackage{tikz}
 \usetikzlibrary{positioning,arrows.meta,fit,backgrounds}
 \usepackage{pgfplots}
@@ -43,8 +44,9 @@
 
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\small\color{grisfonce}Prévision de la consommation électrique}
-\fancyhead[R]{\small\color{grisfonce}\leftmark}
+\renewcommand{\chaptermark}[1]{\markboth{\ifnum\value{chapter}>0 \thechapter.~\fi #1}{}}
+\fancyhead[L]{\footnotesize\color{grisfonce}Prévision électrique · EMSI}
+\fancyhead[R]{\footnotesize\color{grisfonce}\nouppercase{\leftmark}}
 \fancyfoot[C]{\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
 
@@ -53,7 +55,7 @@
   frame=single, rulecolor=\color{gris}, breaklines=true, columns=fullflexible,
   keywordstyle=\color{bleu}\bfseries, commentstyle=\color{grisfonce}\itshape,
   stringstyle=\color{vert}, showstringspaces=false,
-  literate={é}{{\'e}}1 {è}{{\`e}}1 {à}{{\`a}}1 {ç}{{\c c}}1 {ê}{{\^e}}1 {É}{{\'E}}1 {ù}{{\`u}}1 {ô}{{\^o}}1 {î}{{\^i}}1 {°}{{$^\circ$}}1 {«}{{\guillemotleft}}1 {»}{{\guillemotright}}1 {≥}{{$\geq$}}1 {≈}{{$\approx$}}1 {→}{{$\to$}}1
+  literate={é}{{\'e}}1 {è}{{\`e}}1 {à}{{\`a}}1 {ç}{{\c c}}1 {ê}{{\^e}}1 {É}{{\'E}}1 {ù}{{\`u}}1 {ô}{{\^o}}1 {î}{{\^i}}1 {°}{{$^\circ$}}1 {«}{{\guillemotleft}}1 {»}{{\guillemotright}}1 {≥}{{$\geq$}}1 {≈}{{$\approx$}}1 {→}{{$\to$}}1 {·}{{$\cdot$}}1 {À}{{\`A}}1 {â}{{\^a}}1 {ï}{{\"i}}1 {û}{{\^u}}1 {≤}{{$\leq$}}1 {—}{{---}}1 {–}{{--}}1 {×}{{$\times$}}1 {²}{{$^2$}}1
 }
 \newcommand{\code}[1]{\texttt{#1}}
 \newcolumntype{L}{>{\raggedright\arraybackslash}X}
@@ -65,6 +67,7 @@
 \newcommand{\enseignant}{Pr.~Fouad Agramelal}
 \newcommand{\depot}{\url{https://github.com/amr2444/prevision-consommation-electrique}}
 
+\addto\captionsfrench{\renewcommand{\bibname}{Références}}
 \begin{document}
 
 % =====================================================================
@@ -95,6 +98,12 @@
 \end{titlepage}
 
 % =====================================================================
+\chapter*{Remerciements}
+\addcontentsline{toc}{chapter}{Remerciements}
+
+Nous remercions Monsieur Fouad Agramelal, qui a encadré ce module et dont les séances de travaux pratiques ont fourni la plupart des briques réutilisées ici : API, conteneurs, intégration continue, versionnement des données et tests. Nous remercions aussi les auteurs du \emph{Building Data Genome Project~2}, qui ont rendu publiques des années de relevés de compteurs réels, sans lesquelles ce projet aurait reposé sur des données inventées.
+
+
 \chapter*{Résumé}
 \addcontentsline{toc}{chapter}{Résumé}
 
@@ -104,7 +113,45 @@ Ce projet prévoit, heure par heure, la consommation électrique d'un jour donn�
 
 Sur le second semestre 2017, le modèle retenu (\emph{gradient boosting}) commet une erreur moyenne de \textbf{181~kWh par heure}, contre \textbf{331~kWh} pour la méthode naïve qui recopie la semaine précédente : \textbf{45\,\% d'erreur en moins}, bien au-delà du seuil de 10\,\% que nous nous étions fixé avant le test. Le modèle est servi par une API REST protégée par une clé, consulté dans une interface Streamlit, testé automatiquement (51 tests, dont des tests du comportement du modèle) à chaque modification, conteneurisé avec Docker et versionné, données comprises, avec Git et DVC.
 
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+
+This project forecasts, hour by hour, the electricity consumption of a real office building (\emph{Hog\_office\_Betsy}, from the open \emph{Building Data Genome Project~2} data set, 2016--2017) for a given day. The model only uses calendar features, outdoor temperature and past consumption that is at least 24~hours old, so that no information from the future leaks into the forecast. Models are compared on a validation period and the selected one is measured once on a test period it has never seen. On the second half of 2017, a gradient boosting model reaches a mean absolute error of 181~kWh per hour, against 331~kWh for the seasonal naive baseline (same hour one week before): a 45\,\% error reduction, above the 10\,\% acceptance threshold fixed before the test. The model is served by a key-protected REST API (FastAPI), used through a Streamlit interface, covered by 51 automated tests (including behavioural tests of the model), checked by continuous integration on every change, packaged with Docker and versioned, data included, with Git and DVC.
+
+
 \tableofcontents
+\listoffigures
+\chapter*{Liste des abréviations}
+\addcontentsline{toc}{chapter}{Liste des abréviations}
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l L@{}}
+\toprule
+\textbf{Sigle} & \textbf{Signification} \\
+\midrule
+ADR & \emph{Architecture Decision Record} : fiche qui documente une décision technique \\
+API & \emph{Application Programming Interface} : interface qu'un programme appelle pour obtenir un service \\
+ASHRAE & \emph{American Society of Heating, Refrigerating and Air-Conditioning Engineers} \\
+BDG2 & \emph{Building Data Genome Project~2} : jeu de données public de compteurs de bâtiments \\
+CI & \emph{Continuous Integration} : intégration continue \\
+CORS & \emph{Cross-Origin Resource Sharing} : règles qui disent quelles pages web peuvent appeler l'API \\
+CSV & \emph{Comma-Separated Values} : fichier texte de données en colonnes \\
+DVC & \emph{Data Version Control} : outil de versionnement des données \\
+GEPIII & \emph{Great Energy Predictor III} : concours de prévision organisé par l'ASHRAE en 2019 \\
+GTB & Gestion technique du bâtiment \\
+HTTP(S) & protocole du web (sécurisé par chiffrement) \\
+JSON & \emph{JavaScript Object Notation} : format d'échange de données de l'API \\
+kWh & kilowattheure, unité de la consommation électrique \\
+MAE & \emph{Mean Absolute Error} : erreur absolue moyenne \\
+MAPE & \emph{Mean Absolute Percentage Error} : erreur absolue moyenne en pourcentage \\
+MLOps & pratiques pour mettre et maintenir en service des modèles d'apprentissage automatique \\
+PR & \emph{Pull Request} : demande de fusion d'une branche dans \code{main} \\
+REST & style d'API web fondé sur des ressources et des verbes HTTP (GET, POST) \\
+RMSE & \emph{Root Mean Squared Error} : racine de l'erreur quadratique moyenne \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
 
 % =====================================================================
 \chapter{Introduction}
@@ -152,7 +199,82 @@ Dockerfile, docker-compose.yml, requirements.txt
 \end{lstlisting}
 
 % =====================================================================
-\chapter{Les données}
+\chapter{Contexte et état de l'art}
+
+Ce chapitre situe le projet : ce qu'est la prévision de la consommation électrique, les familles de méthodes utilisées, les jeux de données publics qui permettent de les comparer, et les pratiques qui permettent de mettre un modèle en service.
+
+\section{La prévision de la consommation électrique}
+La prévision de la consommation (ou de la « charge ») électrique est une question ancienne : les producteurs et les gestionnaires de réseau doivent équilibrer à chaque instant la production et la consommation. On distingue habituellement quatre horizons~\cite{hong2016} :
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l l L@{}}
+\toprule
+\textbf{Horizon} & \textbf{Échéance} & \textbf{Usage typique} \\
+\midrule
+Très court terme & minutes à quelques heures & pilotage en temps réel, effacement \\
+\textbf{Court terme} & \textbf{un jour à deux semaines} & \textbf{planification du lendemain, achats d'énergie, préparation du chauffage et de la climatisation} \\
+Moyen terme & mois & maintenance, contrats \\
+Long terme & années & investissements, dimensionnement du réseau \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Notre projet relève du \textbf{court terme} : prévoir les 24 heures d'un jour. Il s'applique à l'échelle d'un seul bâtiment, où la consommation est plus irrégulière qu'à l'échelle d'un pays : quelques équipements ou un changement d'occupation suffisent à la faire varier fortement.
+
+\subsection{Ce qui fait varier la consommation d'un bâtiment de bureaux}
+\begin{itemize}
+  \item \textbf{L'occupation} : les bureaux sont occupés en semaine pendant la journée ; l'éclairage, les ordinateurs et la ventilation suivent ce rythme.
+  \item \textbf{Le calendrier} : week-ends, jours fériés, vacances.
+  \item \textbf{La météo} : la consommation augmente quand il fait très chaud (climatisation) ou très froid (chauffage électrique, pompes). La relation avec la température a souvent une forme en U, donc non linéaire.
+  \item \textbf{L'inertie} : la consommation d'une heure ressemble à celle de la même heure la veille et, plus encore, la semaine précédente.
+\end{itemize}
+
+\section{Les familles de méthodes}
+
+\subsection{Les méthodes naïves}
+La plus simple consiste à recopier une valeur passée. La \textbf{persistance saisonnière} reprend la valeur de la même heure, une période avant : un jour, ou une semaine pour un bureau. Hyndman et Athanasopoulos recommandent de toujours comparer un modèle à ces méthodes naïves~\cite{hyndman2021} : un modèle plus compliqué qui ne les bat pas n'apporte rien. C'est le rôle de notre baseline « J-7 ».
+
+\subsection{Les modèles statistiques de séries temporelles}
+Les modèles ARIMA et SARIMA (avec saisonnalité) et le lissage exponentiel décrivent la série à partir de ses propres valeurs passées~\cite{hyndman2021}. Ils sont bien compris et fournissent des intervalles de confiance, mais ils intègrent moins naturellement de nombreuses variables externes (calendrier, température) et une saisonnalité double (jour et semaine) sur des données horaires.
+
+\subsection{La régression et l'apprentissage automatique}
+On peut aussi traiter la prévision comme une \textbf{régression} : chaque heure devient une ligne de tableau, décrite par des variables (heure, jour, température, consommations passées), et un modèle apprend à prédire la cible. Cette approche accepte facilement les variables externes.
+
+\begin{itemize}
+  \item La \textbf{régression linéaire} est simple et interprétable, mais elle ne représente que des effets additifs et linéaires.
+  \item Les \textbf{méthodes d'arbres}, et en particulier le \textbf{gradient boosting}~\cite{friedman2001,ke2017}, combinent de nombreux petits arbres de décision. Elles captent les effets non linéaires et les interactions (« 8~h un lundi » n'est pas « 8~h un dimanche ») sans qu'on ait à les écrire. Les meilleures solutions du concours GEPIII, sur ces mêmes données BDG2, reposaient sur des ensembles de modèles de gradient boosting~\cite{gepiii2020}.
+  \item Les \textbf{réseaux de neurones récurrents} (LSTM) et les modèles plus récents apprennent directement sur les séquences, mais demandent beaucoup de données, de réglages et de temps de calcul, pour un gain souvent faible à l'échelle d'un bâtiment.
+\end{itemize}
+
+Nous avons retenu une baseline naïve, une régression linéaire et un gradient boosting : trois niveaux de complexité, faciles à comparer et rapides à entraîner sur un ordinateur portable.
+
+\section{Les jeux de données publics de bâtiments}
+Comparer des méthodes exige des données communes. Le \textbf{Building Data Genome Project~2} (BDG2)~\cite{miller2020} rassemble 3\,053 compteurs de 1\,636 bâtiments non résidentiels, sur 19 sites d'Amérique du Nord et d'Europe, avec une mesure par heure sur deux années complètes (2016 et 2017), ainsi que la météo de chaque site. Une partie de ces données a servi au concours \emph{Great Energy Predictor III} organisé par l'ASHRAE fin 2019 sur Kaggle~\cite{kaggle2019}. Les données et le code sont publiés sur GitHub et archivés sur Zenodo~\cite{bdg2github}. C'est la source de notre projet (chapitre~\ref{chap:donnees}).
+
+\section{Mettre un modèle en service : les pratiques MLOps}
+Un modèle qui donne de bons scores dans un notebook n'est pas encore une application. Sculley et ses co-auteurs ont montré que, dans un système d'apprentissage automatique réel, le code du modèle n'est qu'une petite partie de l'ensemble : collecte et validation des données, configuration, service, surveillance~\cite{sculley2015}. Négliger ces parties crée une « dette technique » coûteuse. Les pratiques regroupées sous le nom de \textbf{MLOps} répondent à ce problème :
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l L l@{}}
+\toprule
+\textbf{Pratique} & \textbf{Ce qu'elle garantit} & \textbf{Dans ce projet} \\
+\midrule
+Code structuré en paquet & le même code sert à l'entraînement et à la prévision & \code{monprojet/} \\
+Tests automatiques & le code et le modèle se comportent comme prévu & \code{pytest}, 51 tests \\
+Intégration continue & chaque changement est vérifié avant la fusion & GitHub Actions \\
+Conteneurs & l'application tourne pareil sur toutes les machines & Docker, Compose \\
+Versionnement des données & on sait quelles données ont produit quel modèle & DVC \\
+Décisions documentées & on sait pourquoi un choix a été fait & ADR~\cite{nygard2011} \\
+Fiche du modèle & usage prévu, performances et limites sont écrits & \code{model\_card.md}~\cite{mitchell2019} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Positionnement du projet}
+Le projet ne cherche pas à battre l'état de l'art en précision : il cherche à construire, sur des données réelles, une chaîne complète, honnête et reproductible. Honnête, parce que le découpage respecte le temps, que le critère d'acceptation est fixé avant le test et que les limites sont écrites. Reproductible, parce que les données, le code, les versions des bibliothèques et l'environnement d'exécution sont tous fixés.
+
+% =====================================================================
+\chapter{Les données}\label{chap:donnees}
 
 \section{Source}
 Nous utilisons le \textbf{Building Data Genome Project~2} (BDG2), un jeu de données public de relevés horaires de compteurs de 1\,636 bâtiments non résidentiels, avec les relevés météo de chaque site. Nous avons retenu \textbf{Hog\_office\_Betsy} : un immeuble de bureaux d'environ 23\,000~m², fuseau US/Central, avec deux années complètes (2016 et 2017), soit 17\,544 heures.
@@ -169,7 +291,29 @@ Nous utilisons le \textbf{Building Data Genome Project~2} (BDG2), un jeu de donn
 \end{tabular}
 \end{center}
 
-\code{python -m monprojet.data} télécharge une seule fois les fichiers source (environ 195~Mo, avec reprise en cas de coupure), ne garde que la colonne du bâtiment et la température de son site, puis écrit \code{data/batiment.csv}. Les données ne sont jamais dans Git : elles sont versionnées avec DVC (section~\ref{sec:dvc}).
+\code{python -m monprojet.data} télécharge une seule fois les fichiers source (environ 195~Mo, avec reprise en cas de coupure), ne garde que la colonne du bâtiment et la température de son site, puis écrit \code{data/batiment.csv}. Les données ne sont jamais dans Git : elles sont versionnées avec DVC (chapitre~\ref{chap:dvc}).
+
+\section{Le jeu de données BDG2 en détail}
+Le BDG2 est publié par un consortium de chercheurs~\cite{miller2020}. Les compteurs ont été nettoyés par les auteurs, et les sites sont désignés par des noms d'animaux (Panther, Fox, Hog\ldots) ; plusieurs restent anonymes à la demande des organisations qui ont fourni les données. Chaque bâtiment est nommé par son site, son usage principal et un prénom : \emph{Hog\_office\_Betsy} est un bureau (\emph{office}) du site \emph{Hog}.
+
+Deux fichiers nous servent :
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l L L@{}}
+\toprule
+\textbf{Fichier} & \textbf{Forme} & \textbf{Ce que nous en gardons} \\
+\midrule
+\code{electricity\_cleaned.csv} & une ligne par heure (\code{timestamp}), une colonne par compteur d'électricité, soit plus de 1\,500 colonnes & la seule colonne \code{Hog\_office\_Betsy}, renommée \code{consommation\_kwh} \\
+\code{weather.csv} & une ligne par site et par heure : \code{site\_id}, \code{timestamp}, \code{airTemperature} et d'autres mesures & les lignes du site \code{Hog}, et la colonne \code{airTemperature}, renommée \code{temperature} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Les deux tables sont jointes sur l'horodatage (jointure à gauche : on garde toutes les heures de consommation, même si la météo manque). Le résultat, \code{data/batiment.csv}, ne pèse que 612~Ko, contre environ 195~Mo pour les fichiers source.
+
+\paragraph{Pourquoi 17\,544 heures.} 2016 est une année bissextile : 366 jours, plus les 365 jours de 2017, soit 731 jours de 24 heures, donc 17\,544 heures. C'est aussi le nombre de mesures par compteur annoncé par les auteurs du BDG2.
+
+\section{Un téléchargement robuste}
+Le fichier d'électricité fait environ 175~Mo. Une coupure réseau au milieu du téléchargement obligerait à tout recommencer. \code{data.py} télécharge donc par morceaux d'un mégaoctet dans un fichier temporaire (\code{.part}) et, en cas de coupure, reprend là où il s'était arrêté grâce à l'en-tête HTTP \code{Range} ; il fait jusqu'à trois essais. Le fichier n'est renommé qu'une fois complet, et il n'est jamais retéléchargé s'il existe déjà.
 
 \section{Nettoyage}
 \begin{itemize}
@@ -255,6 +399,52 @@ Un découpage aléatoire mélangerait des heures de test entre deux heures d'ent
   \item \textbf{Gradient boosting} (\code{HistGradientBoostingRegressor}, 400 itérations, taux d'apprentissage 0,05) : capte les effets non linéaires (température en U, interactions heure × jour).
 \end{itemize}
 
+\section{Les modèles, en un peu plus de détail}
+
+\subsection{La régression linéaire}
+La régression linéaire prédit la consommation comme une somme pondérée des variables :
+\[
+\hat{y} = \beta_0 + \sum_{j=1}^{p} \beta_j \, x_j
+\]
+Les coefficients $\beta_j$ sont choisis pour minimiser la somme des carrés des erreurs sur l'entraînement. Deux préparations sont nécessaires :
+\begin{itemize}
+  \item \textbf{l'encodage one-hot} de \code{heure}, \code{jour\_semaine} et \code{mois} : ces nombres sont des catégories, pas des quantités (23~h n'est pas « 23 fois » 1~h). Chaque valeur devient une colonne qui vaut 0 ou 1, et le modèle apprend un effet propre à chaque heure, chaque jour et chaque mois ;
+  \item \textbf{la standardisation} des variables numériques (\code{StandardScaler}) : chaque variable est centrée et ramenée à un écart type de 1, pour que des grandeurs d'échelles très différentes (température en °C, consommation en kWh) soient traitées de la même façon.
+\end{itemize}
+Les deux préparations et le modèle sont réunis dans un \code{Pipeline} scikit-learn~\cite{pedregosa2011} : elles sont apprises sur l'entraînement seulement, puis appliquées telles quelles à la validation et au test, ce qui évite une autre forme de fuite.
+
+La limite de ce modèle est sa forme même : l'effet de la température y est une droite, alors que la consommation monte aux deux extrémités, et les interactions (heure × jour) ne sont pas représentées.
+
+\subsection{Le gradient boosting}
+Le gradient boosting~\cite{friedman2001} construit un modèle par étapes. On part d'une prédiction constante, puis, à chaque étape $m$, on ajoute un petit arbre de décision $h_m$ entraîné à corriger les erreurs qui restent :
+\[
+F_m(x) = F_{m-1}(x) + \nu \, h_m(x), \qquad m = 1, \ldots, M
+\]
+\begin{itemize}
+  \item $M = 400$ est le nombre d'arbres (\code{max\_iter}) ;
+  \item $\nu = 0{,}05$ est le taux d'apprentissage (\code{learning\_rate}) : chaque arbre ne corrige qu'une petite part de l'erreur, ce qui rend l'ensemble plus stable et limite le sur-apprentissage.
+\end{itemize}
+Un arbre de décision découpe l'espace des variables par des questions simples (« l'heure est-elle avant 7~h ? », « fait-il plus de 25~°C ? ») : enchaînées, ces questions captent naturellement les seuils, les formes en U et les interactions.
+
+Nous utilisons \code{HistGradientBoostingRegressor} de scikit-learn~\cite{pedregosa2011}, inspiré de LightGBM~\cite{ke2017} : il range chaque variable dans au plus 256 intervalles (des histogrammes) avant de chercher les meilleurs découpages, ce qui le rend beaucoup plus rapide sur des dizaines de milliers de lignes. Il n'a besoin ni d'encodage one-hot ni de standardisation, et la graine aléatoire est fixée (\code{GRAINE = 42}) pour que deux entraînements donnent le même modèle.
+
+\subsection{Les métriques, en formules}
+Pour $n$ heures, avec $y_i$ la consommation réelle et $\hat{y}_i$ la prévision :
+\[
+\mathrm{MAE} = \frac{1}{n}\sum_{i=1}^{n} \left| y_i - \hat{y}_i \right|
+\qquad
+\mathrm{RMSE} = \sqrt{\frac{1}{n}\sum_{i=1}^{n} \left( y_i - \hat{y}_i \right)^2}
+\qquad
+\mathrm{MAPE} = \frac{100}{n}\sum_{i=1}^{n} \left| \frac{y_i - \hat{y}_i}{y_i} \right|
+\]
+Le \textbf{gain} par rapport à la baseline est $1 - \mathrm{MAE}_{\text{modèle}} / \mathrm{MAE}_{\text{baseline}}$. Sur le test : $1 - 181{,}45 / 330{,}89 = 0{,}452$, soit 45,2\,\%.
+
+Deux lectures utiles :
+\begin{itemize}
+  \item la RMSE (273,5~kWh) est nettement plus grande que la MAE (181,5~kWh) : une partie de l'erreur vient de quelques grosses erreurs, sur les pics ;
+  \item la MAPE (35,3\,\%) est gonflée par les heures de nuit, où la consommation est faible : une erreur modeste en kWh y devient un grand pourcentage. C'est pourquoi la MAE reste la métrique de décision.
+\end{itemize}
+
 \section{Résultats}
 \begin{table}[h]
 \centering
@@ -292,7 +482,7 @@ Régression linéaire & 142,3 & -- & -- & -- \\
 \section{Validation contre test}
 L'erreur est plus grande sur le test (181,5~kWh) que sur la validation (105,8~kWh). Ce n'est pas un signe de sur-apprentissage : la baseline, qui n'apprend rien, double aussi son erreur (170 à 331~kWh). Le second semestre 2017 est simplement plus difficile à prévoir : été chaud, rentrée, et sans doute des changements d'usage du bâtiment. Leçon : une seule période de test donne une mesure fragile, et la performance dépend beaucoup de la période.
 
-\section{Analyse d'un jour : le 15 août 2017}
+\section{Analyse d'un jour : le 15 août 2017}\label{sec:jour}
 Le jour présenté dans l'interface appartient à la période de test. Ce jour-là, l'erreur du modèle (213,6~kWh) est un peu \emph{supérieure} à celle de la baseline (205,7~kWh) : la moyenne du semestre cache des jours défavorables.
 
 \begin{figure}[h]
@@ -351,6 +541,70 @@ Pistes : ajouter la consommation de la veille au soir comme variable, l'humidit�
 \caption{Architecture de l'application.}
 \end{figure}
 
+\section{Le backend : organisation du code}
+Le backend est le paquet \code{monprojet}. Chaque module a un seul rôle, et les dépendances vont toujours dans le même sens : l'API dépend de la prévision, la prévision dépend des données, et tous lisent leur configuration dans \code{config.py}.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[font=\small,
+  mod/.style={draw, rounded corners=3pt, align=center, minimum width=3.0cm, minimum height=1.05cm, fill=white},
+  fic/.style={draw, align=center, minimum width=2.6cm, minimum height=0.9cm, fill=gris},
+  arr/.style={-{Stealth[length=2.2mm]}, thick, grisfonce}]
+\node[mod, draw=bleu, minimum width=4.2cm] (main) {\code{api/main.py}\\{\scriptsize routes, chargement au démarrage}};
+\node[mod, draw=red!70!black, left=0.8cm of main] (sec) {\code{api/securite.py}\\{\scriptsize clé \code{X-API-Key}}};
+\node[mod, draw=orange, right=0.8cm of main] (sch) {\code{api/schemas.py}\\{\scriptsize validation Pydantic}};
+\node[mod, draw=bleu, below=1.1cm of main] (pred) {\code{predict.py}\\{\scriptsize \code{Previsionniste}}};
+\node[mod, draw=bleu, below left=1.1cm and 0.4cm of pred] (data) {\code{data.py}\\{\scriptsize nettoyage, variables}};
+\node[mod, draw=bleu, below right=1.1cm and 0.4cm of pred] (train) {\code{train.py}\\{\scriptsize entraînement}};
+\node[fic, below=1.0cm of data] (csv) {\code{data/batiment.csv}};
+\node[fic, below=1.0cm of train] (job) {\code{models/modele.joblib}};
+\node[mod, draw=grisfonce, left=0.9cm of data] (cfg) {\code{config.py}\\{\scriptsize chemins, dates, seuil, clé}};
+\draw[arr] (main)--(sec); \draw[arr] (main)--(sch); \draw[arr] (main)--(pred);
+\draw[arr] (pred)--(data); \draw[arr] (pred)--node[right,font=\scriptsize]{lit}(job);
+\draw[arr] (train)--(data); \draw[arr] (train)--node[right,font=\scriptsize]{écrit}(job);
+\draw[arr] (data)--node[left,font=\scriptsize]{lit}(csv);
+\draw[arr, dashed] (data)--(cfg);
+\end{tikzpicture}
+\caption{Les modules du backend et leurs dépendances.}
+\label{fig:backend}
+\end{figure}
+
+Le point important de cette organisation : \code{predict.py} calcule les variables avec \textbf{la même fonction} \code{ajouter\_features} que \code{train.py}. Il n'y a donc qu'une seule définition des variables, et le modèle reçoit en service exactement ce qu'il a vu à l'entraînement.
+
+\section{Le parcours d'une prévision}
+Le schéma ci-dessous suit une demande de prévision de bout en bout, du clic de l'utilisateur jusqu'à l'affichage de la courbe.
+
+\begin{figure}[h]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[font=\scriptsize, >={Stealth[length=2mm]}]
+\def\H{10.2}
+\foreach \x/\n/\c in {0/Utilisateur/grisfonce, 3.3/Streamlit/violet, 6.6/API FastAPI/bleu, 9.9/Previsionniste/bleu, 13.2/Modèle/vert} {
+  \node[draw=\c, rounded corners=2pt, fill=white, minimum width=2.4cm, minimum height=0.7cm, font=\small\bfseries] at (\x,0) {\n};
+  \draw[\c!60, dashed] (\x,-0.35) -- (\x,-\H);
+}
+\newcommand{\msg}[4]{\draw[->, thick] (#1,-#3) -- node[above, fill=white, inner sep=1pt]{#4} (#2,-#3);}
+\newcommand{\soi}[3]{\node[anchor=west, fill=white, inner sep=1pt] at (#1+0.1,-#2) {#3};}
+\msg{0}{3.3}{1.0}{jour + clé, « Prévoir »}
+\msg{3.3}{6.6}{1.9}{\code{POST /v1/prevision}}
+\soi{6.6}{2.6}{1. clé vérifiée (sinon 401)}
+\soi{6.6}{3.2}{2. JSON validé (sinon 422)}
+\soi{6.6}{3.8}{3. modèle chargé ? (sinon 503)}
+\msg{6.6}{9.9}{4.6}{\code{prevoir(jour)}}
+\soi{9.9}{5.3}{24 lignes (sinon 404)}
+\msg{9.9}{13.2}{6.1}{\code{predict(\ldots)}}
+\draw[->, thick, dashed] (13.2,-6.9) -- node[above, fill=white, inner sep=1pt]{24 valeurs (kWh)} (9.9,-6.9);
+\soi{9.9}{7.5}{+ réel, baseline, pic}
+\draw[->, thick, dashed] (9.9,-8.2) -- node[above, fill=white, inner sep=1pt]{résultat} (6.6,-8.2);
+\draw[->, thick, dashed] (6.6,-8.9) -- node[above, fill=white, inner sep=1pt]{\code{200}, JSON} (3.3,-8.9);
+\draw[->, thick, dashed] (3.3,-9.6) -- node[above, fill=white, inner sep=1pt]{courbe, chiffres, CSV} (0,-9.6);
+\end{tikzpicture}}
+\caption{Diagramme de séquence d'une demande de prévision.}
+\label{fig:sequence}
+\end{figure}
+
+Le modèle et l'historique ne sont pas chargés à chaque demande : l'API les charge une seule fois, au démarrage (\code{lifespan}), et les garde en mémoire. Une prévision ne demande donc qu'un calcul sur 24 lignes, quasi instantané.
+
 \section{La prévision (\code{predict.py})}
 Au démarrage, le prévisionniste charge le modèle et l'historique du bâtiment, puis calcule les variables \textbf{avec le même code qu'à l'entraînement}. Pour un jour~J, il renvoie les 24 heures avec la prévision, la consommation réelle si elle est connue, la baseline, le total et le pic du jour. Il précise aussi si le jour appartient à la \textbf{période de test} : une prévision faite sur un jour d'entraînement paraît meilleure qu'en conditions réelles, et l'interface le signale.
 
@@ -397,13 +651,62 @@ Les contrôles s'enchaînent dans un ordre fixe, et le premier qui échoue donne
 
 \paragraph{Sécurité.} La clé voyage dans l'en-tête \code{X-API-Key} (et non dans l'URL, recopiée dans les journaux), elle est lue dans \code{.env} (jamais dans Git ni dans l'image Docker) et comparée avec \code{secrets.compare\_digest}. CORS n'autorise que l'interface. \code{/health} reste public pour la surveillance. Le schéma Pydantic refuse les champs inconnus et les dates impossibles (30 février).
 
-\section{L'interface Streamlit}
-L'utilisateur choisit un jour, saisit la clé et clique sur « Prévoir ». L'interface affiche le total prévu, le pic et son heure, la MAE du jour comparée à celle de la baseline, la courbe des trois séries (figure~\ref{fig:jour}) et le tableau heure par heure, que l'on peut télécharger en CSV. Tant qu'aucune clé n'est saisie, le bouton reste grisé. Si l'API est arrêtée, si la clé est refusée (401) ou si la date est hors des données, un message clair indique quoi faire. La mise en forme des résultats (tableau, MAE du jour, format des kWh) est séparée de l'affichage, dans \code{ui/affichage.py}, pour pouvoir être testée sans Streamlit.
+\section{Le frontend : l'interface Streamlit}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{interface.png}
+\caption{L'interface : prévision du 15 août 2017 (la clé est masquée dans la barre de gauche).}
+\label{fig:interface}
+\end{figure}
+
+L'écran se lit de haut en bas : à gauche, l'adresse de l'API et la clé ; au centre, le choix du jour, le bouton « Prévoir », trois indicateurs (total prévu, pic et son heure, erreur du jour face à la baseline), la courbe des trois séries, puis le tableau heure par heure et le bouton d'export CSV.
+
+L'interface ne calcule aucune prévision : elle appelle l'API, comme le ferait n'importe quel autre client. Son comportement dépend des réponses qu'elle reçoit, résumé dans le schéma suivant.
+
+\begin{figure}[h]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[font=\small,
+  st/.style={draw, rounded corners=3pt, align=center, minimum width=2.7cm, minimum height=0.95cm, fill=white},
+  ko/.style={st, draw=red!70!black, fill=red!4},
+  ok/.style={st, draw=vert, fill=vert!5},
+  q/.style={st, draw=bleu},
+  arr/.style={-{Stealth[length=2mm]}, thick, grisfonce}]
+\node[st, draw=grisfonce] (start) {ouverture\\de la page};
+\node[q, right=0.7cm of start] (h) {\code{GET /health}};
+\node[ko, above right=0.2cm and 0.9cm of h] (inj) {« API injoignable »\\{\scriptsize arrêt de la page}};
+\node[ko, below right=0.2cm and 0.9cm of h] (nom) {« aucun modèle »\\{\scriptsize arrêt de la page}};
+\node[q, right=4.0cm of h] (date) {choix du jour\\{\scriptsize dates de \code{/health}}};
+\node[q, below=1.4cm of date] (cle) {clé saisie ?};
+\node[st, draw=orange, left=1.2cm of cle] (gris) {bouton grisé\\{\scriptsize message d'aide}};
+\node[q, below=1.0cm of cle] (post) {« Prévoir »\\\code{POST /v1/prevision}};
+\node[ko, left=1.2cm of post] (e401) {« clé refusée (401) »};
+\node[ko, below left=1.0cm and 0.1cm of post] (eaut) {autre erreur\\{\scriptsize message de l'API}};
+\node[ok, below right=1.0cm and 0.1cm of post] (aff) {affichage\\{\scriptsize chiffres, courbe, CSV}};
+\draw[arr] (start)--(h);
+\draw[arr] (h)--node[above left,font=\scriptsize]{erreur}(inj);
+\draw[arr] (h)--node[below left,font=\scriptsize]{pas de modèle}(nom);
+\draw[arr] (h)--node[above,font=\scriptsize]{prête}(date);
+\draw[arr] (date)--(cle);
+\draw[arr] (cle)--node[above,font=\scriptsize]{non}(gris);
+\draw[arr] (cle)--node[right,font=\scriptsize]{oui}(post);
+\draw[arr] (post)--node[above,font=\scriptsize]{401}(e401);
+\draw[arr] (post)--node[left,font=\scriptsize]{404, 422, 503}(eaut);
+\draw[arr] (post)--node[right,font=\scriptsize]{200}(aff);
+\end{tikzpicture}}
+\caption{Les états de l'interface selon les réponses de l'API.}
+\label{fig:frontend}
+\end{figure}
+
+Chaque cas d'erreur affiche un message qui dit quoi faire, au lieu d'une erreur Python. Quatre de ces chemins sont vérifiés par des tests qui exécutent l'interface sans navigateur, avec une fausse API (\code{tests/test\_ui\_app.py}) : API injoignable, bouton grisé sans clé, prévision affichée, clé refusée.
+
+La mise en forme des résultats (le tableau des 24 heures, l'erreur du jour, le format « 27\,184 kWh », le nom du fichier CSV) est séparée de l'affichage, dans \code{ui/affichage.py}. Ces fonctions ne dépendent pas de Streamlit et sont testées directement (\code{tests/test\_ui.py}).
 
 % =====================================================================
-\chapter{Qualité et industrialisation}
+\chapter{Tests, qualité et sécurité}
 
-\section{Tests automatiques}
+\section{Tests automatiques}\label{sec:tests}
 Les 51 tests (\code{pytest}) fabriquent un \textbf{faux bâtiment} de deux ans (rythme de bureau, effet de la température, bruit) : ils ne téléchargent jamais les 195~Mo, ce qui permet de les lancer partout, y compris dans la CI. Ils ne demandent ni API lancée, ni Docker : l'API est testée avec le client de test de FastAPI, l'interface avec \code{AppTest} de Streamlit et une fausse API.
 
 \begin{center}
@@ -428,23 +731,366 @@ Les 51 tests (\code{pytest}) fabriquent un \textbf{faux bâtiment} de deux ans (
 
 Les \textbf{tests de comportement} se distinguent des tests unitaires : le code peut être juste et le modèle avoir mal appris (nouvelles données, autre hyperparamètre). Ils vérifient donc ce que l'on attend d'un bureau, sur le faux bâtiment où ce comportement est connu. \code{ruff} vérifie en plus le style et les erreurs simples.
 
-\section{Intégration continue}
-À chaque push et à chaque pull request, GitHub Actions (\code{.github/workflows/ci.yml}) installe les versions figées, lance \code{ruff} et \code{pytest}, puis, seulement si les tests sont verts, construit l'image Docker. On ne fusionne dans \code{main} qu'une pull request verte.
-
-\section{Docker}
-L'image (\code{python:3.11-slim}) contient le code et les bibliothèques figées, installées \emph{avant} la copie du code pour profiter du cache des couches. Les données, le modèle et la clé n'y entrent pas : ils arrivent au lancement, par des volumes en lecture seule et par \code{.env}. \code{docker compose up -d --build} lance l'API (port 8000) et l'interface (port 8501), qui joint l'API par le nom de son service (\code{http://api:8000}). L'application tourne avec un utilisateur sans droits (\code{USER app}), pas en root. L'API a un contrôle de santé (\code{/health}) : l'interface ne démarre que lorsqu'elle est prête (\code{depends\_on} avec \code{service\_healthy}), et \code{docker compose ps} affiche son état.
-
-\section{Déploiement}
-Le dossier \code{deploy/} contient une image de déploiement en ligne : un seul conteneur, qui copie les données préparées du bâtiment (\code{deploy/batiment.csv}, environ 1~Mo), entraîne le modèle pendant la construction (le critère de 10\,\% est vérifié à ce moment), puis lance l'API en interne et l'interface sur le port donné par l'hébergeur. La clé arrive par une variable d'environnement, jamais par le code.
-
-Les offres gratuites que nous avons essayées demandent aujourd'hui une carte bancaire (Render) ou font payer les conteneurs Docker (Hugging Face Spaces) ; nous n'avons donc pas d'adresse permanente. Pour la soutenance, l'application tourne avec \code{docker compose up} sur notre PC, et un tunnel Cloudflare lui donne une adresse publique en \code{https} le temps de la démonstration. L'image de \code{deploy/} est prête à être déployée sur n'importe quel hébergeur de conteneurs.
-
-\section{Versionnement des données (DVC)}
-\label{sec:dvc}
-\code{data/batiment.csv} ne va pas dans Git. DVC le range dans un cache puis dans un stockage, et Git ne garde qu'un reçu de quelques lignes (empreinte md5 et taille). Un coéquipier récupère exactement les mêmes données avec \code{git pull} puis \code{dvc pull}, sans relancer le téléchargement.
-
 \section{Versions figées}
-\code{requirements.txt} fixe les versions exactes (\code{scikit-learn==1.8.0}, etc.) : un modèle enregistré par une version de scikit-learn doit être relu par la même version.
+\code{requirements.txt} fixe les versions exactes (\code{scikit-learn==1.8.0}, \code{pandas==3.0.2}, \code{fastapi==0.141.1}\ldots) : un modèle enregistré par une version de scikit-learn doit être relu par la même version, et deux membres de l'équipe doivent obtenir le même résultat.
+
+\section{Sécurité de l'application}
+La sécurité n'est pas une étape finale : elle se lit à plusieurs endroits du projet. Le tableau ci-dessous regroupe les mesures prises, chacune vérifiée par un test ou par la configuration.
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.4cm} L >{\raggedright\arraybackslash}p{3.5cm}@{}}
+\toprule
+\textbf{Menace} & \textbf{Mesure} & \textbf{Où} \\
+\midrule
+Utilisation de l'API par n'importe qui & clé obligatoire dans l'en-tête \code{X-API-Key} sur toutes les routes \code{/v1} & \code{securite.py} \\
+Clé devinée en mesurant le temps de réponse & comparaison à temps constant (\code{secrets.compare\_digest}) & \code{securite.py} \\
+Clé publiée par erreur & clé dans \code{.env}, exclu de Git (\code{.gitignore}) et de l'image (\code{.dockerignore}) & configuration, \code{test\_docker.py} \\
+Clé visible dans les journaux & clé dans un en-tête, jamais dans l'URL & ADR~003 \\
+Données mal formées & schéma Pydantic : date valide obligatoire, champ inconnu refusé (422) & \code{schemas.py}, \code{test\_api.py} \\
+Page web malveillante qui appelle l'API & CORS : seule l'interface est autorisée & \code{main.py} \\
+Faille exploitée dans le conteneur & application lancée avec un utilisateur sans droits, pas en root & \code{Dockerfile}, \code{test\_docker.py} \\
+Modification du modèle par l'application & modèle et données montés en lecture seule & \code{docker-compose.yml} \\
+Accès public pendant la démonstration & seule l'interface passe par le tunnel ; l'API exige toujours la clé & chapitre~\ref{chap:deploiement} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Une seule erreur de configuration est traitée à part : si le serveur démarre sans clé, l'API répond \textbf{500} et non 401, car ce n'est pas la faute du client. Le message indique quoi faire (« lancez uvicorn avec \code{--env-file .env} »).
+
+% =====================================================================
+\chapter{Conteneurisation avec Docker}
+\label{chap:docker}
+
+Sur la machine d'un développeur, une application dépend de beaucoup de choses invisibles : la version de Python, celles des bibliothèques, le système d'exploitation, les variables d'environnement. Le même code peut alors fonctionner chez l'un et échouer chez l'autre. Docker~\cite{docker} règle ce problème en livrant l'application avec tout son environnement.
+
+\section{Les notions utiles}
+\begin{itemize}
+  \item Une \textbf{image} est un modèle figé : un système minimal, Python, les bibliothèques et notre code. Elle se construit à partir d'un \code{Dockerfile}.
+  \item Un \textbf{conteneur} est une image en train de tourner. Une même image peut lancer plusieurs conteneurs.
+  \item Une image est faite de \textbf{couches}, une par instruction du \code{Dockerfile}. Docker garde chaque couche en cache et ne refait que celles qui ont changé, ainsi que les suivantes.
+  \item Un conteneur n'est pas une machine virtuelle : il partage le noyau du système hôte, ce qui le rend léger et rapide à démarrer.
+  \item \textbf{Docker Compose} décrit dans un fichier (\code{docker-compose.yml}) plusieurs conteneurs qui travaillent ensemble, et les lance d'une seule commande.
+\end{itemize}
+
+\section{Le Dockerfile, instruction par instruction}
+Le fichier complet est en annexe~\ref{ann:conteneurs}.
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l L@{}}
+\toprule
+\textbf{Instruction} & \textbf{Rôle et raison} \\
+\midrule
+\code{FROM python:3.11-slim} & image de base officielle et légère ; même version de Python que la CI \\
+\code{WORKDIR /app} & dossier de travail dans le conteneur \\
+\code{COPY requirements-docker.txt .} puis \code{RUN pip install} & installe les bibliothèques \textbf{avant} de copier le code : tant que la liste ne change pas, cette couche (la plus longue) reste en cache \\
+\code{COPY monprojet} et \code{COPY ui} & copie uniquement le code : ni données, ni modèle, ni clé \\
+\code{ENV DOSSIER\_DATA=/app/data} \ldots & indique au code où trouver les données et le modèle, qui arriveront par des volumes \\
+\code{RUN useradd \ldots} puis \code{USER app} & crée un utilisateur sans droits et l'utilise pour la suite : l'application ne tourne pas en root \\
+\code{EXPOSE 8000 8501} & documente les ports de l'API et de l'interface \\
+\code{CMD ["uvicorn", \ldots, "--host", "0.0.0.0"]} & commande par défaut : lance l'API en écoutant toutes les interfaces ; avec \code{127.0.0.1}, elle serait injoignable depuis l'extérieur du conteneur \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Deux listes de bibliothèques.} \code{requirements.txt} contient tout ce qu'il faut pour développer (Jupyter, pytest, ruff, DVC). \code{requirements-docker.txt} ne garde que ce qui sert à faire tourner l'API et l'interface, \textbf{avec exactement les mêmes versions}. L'image est plus petite et ne contient pas d'outils inutiles. Un test vérifie que les versions des deux fichiers sont identiques, et qu'aucun outil de développement n'est entré dans l'image.
+
+\paragraph{Ce que l'image ne contient pas.} Le fichier \code{.dockerignore} exclut \code{.env}, \code{data/}, \code{models/}, \code{.git/} et \code{.venv/}. Même par erreur, un \code{COPY . .} n'y ferait entrer ni la clé, ni les données.
+
+\section{Docker Compose : deux services, une image}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[font=\small,
+  box/.style={draw, rounded corners=3pt, align=center, minimum width=3.4cm, minimum height=1.1cm, fill=white},
+  arr/.style={-{Stealth[length=2.2mm]}, thick, grisfonce}]
+\node[box, draw=violet] (ui) {\textbf{ui}\\{\scriptsize Streamlit, port 8501}};
+\node[box, draw=bleu, right=1.9cm of ui] (api) {\textbf{api}\\{\scriptsize FastAPI, port 8000}};
+\draw[arr] (ui) -- node[above,font=\scriptsize]{\code{http://api:8000}} (api);
+\node[box, draw=grisfonce, below=1.3cm of api, minimum width=5.2cm] (vol) {\textbf{Volumes en lecture seule}\\{\scriptsize \code{./models} et \code{./data} du PC}};
+\node[box, draw=orange, right=0.8cm of api, minimum width=2.0cm] (env) {\code{.env}\\{\scriptsize \code{API\_KEY}}};
+\draw[arr] (vol) -- (api); \draw[arr] (env) -- (api);
+\node[box, draw=grisfonce, left=0.8cm of ui, minimum width=2.2cm] (nav) {Navigateur\\{\scriptsize localhost:8501}};
+\draw[arr] (nav) -- (ui);
+\draw[arr, dashed, vert] (api.north) to[bend right=30] node[above,font=\scriptsize]{\code{/health} toutes les 10~s} (ui.north);
+\end{tikzpicture}
+\caption{Les deux services lancés par \code{docker compose up}.}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{Une seule image} sert les deux services : \code{api} utilise la commande par défaut, \code{ui} la remplace par \code{python -m streamlit run ui/app.py}.
+  \item \textbf{La clé} arrive par \code{env\_file: .env}, au lancement.
+  \item \textbf{Le modèle et les données} arrivent par des volumes, \textbf{en lecture seule} (\code{:ro}). On peut réentraîner le modèle et redémarrer l'API sans reconstruire l'image, et l'application ne peut pas modifier ces fichiers.
+  \item \textbf{Le réseau} : Compose crée un réseau privé où chaque service se joint par son nom. L'interface appelle donc \code{http://api:8000} : dans son conteneur, \code{localhost} la désignerait elle-même.
+  \item \textbf{Le contrôle de santé} : toutes les 10 secondes, Docker exécute un petit programme Python dans le conteneur de l'API, qui ouvre \code{http://localhost:8000/health}. Cinq échecs de suite rendent le conteneur « unhealthy » ; 30 secondes de grâce sont laissées au démarrage pour charger le modèle et l'historique.
+  \item \textbf{L'ordre de démarrage} : \code{depends\_on} avec \code{condition: service\_healthy} fait attendre l'interface jusqu'à ce que l'API soit « healthy ». Sans cette condition, l'interface démarrait avant l'API et affichait « API injoignable ».
+  \item \textbf{La reprise} : \code{restart: unless-stopped} redémarre un conteneur qui s'arrête de façon inattendue.
+\end{itemize}
+
+\section{Mesures}
+\begin{center}
+\begin{tabular}{@{}l r@{}}
+\toprule
+\textbf{Opération} & \textbf{Temps mesuré} \\
+\midrule
+Première construction de l'image (version initiale) & 197~s \\
+Construction après la version non-root avec contrôle de santé & 138~s \\
+Reconstruction quand les bibliothèques sont déjà en cache & 5,6~s \\
+API « healthy » après le lancement & 6,7 à 7,4~s \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+L'écart entre 138~s et 5,6~s montre l'intérêt de l'ordre des instructions : seule la fin du \code{Dockerfile} est refaite quand l'installation des bibliothèques n'a pas changé.
+
+\section{Lancer et vérifier}
+\begin{lstlisting}
+docker compose up -d --build    # construit l'image et lance les deux conteneurs
+docker compose ps               # l'API doit être « healthy », l'interface « Up »
+docker compose logs api         # journaux de l'API en cas de problème
+docker compose down             # arrête et supprime les conteneurs
+\end{lstlisting}
+
+Le résultat observé sur notre PC :
+\begin{lstlisting}
+NAME                                      STATUS
+prevision-consommation-electrique-api-1   Up 19 seconds (healthy)
+prevision-consommation-electrique-ui-1    Up 13 seconds
+\end{lstlisting}
+
+% =====================================================================
+\chapter{Intégration continue et travail avec Git}
+\label{chap:ci}
+
+\section{Le principe}
+L'intégration continue consiste à vérifier automatiquement chaque modification du code, dès qu'elle est proposée, sur une machine neutre. Une erreur est ainsi découverte en quelques minutes, par la personne qui vient de la faire, et non des semaines plus tard par quelqu'un d'autre. Nous utilisons GitHub Actions~\cite{githubactions}, gratuit pour un dépôt public.
+
+\section{Le workflow du projet}
+Le fichier \code{.github/workflows/ci.yml} (annexe~\ref{ann:ci}) se déclenche à chaque push sur \code{main}, à chaque pull request, et à la demande (\code{workflow\_dispatch}). Il contient deux tâches :
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[font=\small,
+  st/.style={draw, rounded corners=3pt, align=center, minimum width=2.3cm, minimum height=1.0cm, fill=white},
+  arr/.style={-{Stealth[length=2mm]}, thick, grisfonce}]
+\node[st, draw=grisfonce] (push) {push ou\\pull request};
+\node[st, draw=bleu, right=0.5cm of push] (inst) {installer\\{\scriptsize Python 3.11}};
+\node[st, draw=bleu, right=0.5cm of inst] (ruff) {\code{ruff}\\{\scriptsize style}};
+\node[st, draw=bleu, right=0.5cm of ruff] (pyt) {\code{pytest}\\{\scriptsize 51 tests}};
+\node[st, draw=vert, right=0.5cm of pyt] (img) {\code{docker build}\\{\scriptsize image}};
+\draw[arr] (push)--(inst); \draw[arr] (inst)--(ruff); \draw[arr] (ruff)--(pyt); \draw[arr] (pyt)--node[above,font=\scriptsize]{si vert}(img);
+\begin{scope}[on background layer]
+\node[draw=bleu, dashed, rounded corners, fill=bleu!4, inner sep=6pt, fit=(inst)(pyt), label={[anchor=south west,font=\scriptsize]north west:tâche \code{test}}] {};
+\node[draw=vert, dashed, rounded corners, fill=vert!4, inner sep=6pt, fit=(img), label={[anchor=south west,font=\scriptsize]north west:tâche \code{image}}] {};
+\end{scope}
+\end{tikzpicture}
+\caption{Les deux tâches de l'intégration continue.}
+\end{figure}
+
+\begin{enumerate}
+  \item La tâche \code{test} récupère le code, installe Python 3.11 et les versions figées de \code{requirements.txt} (avec un cache de pip pour aller plus vite), vérifie le style avec \code{ruff}, puis lance \code{pytest}.
+  \item La tâche \code{image} ne démarre \textbf{que si la première est verte} (\code{needs: test}) : elle construit l'image Docker, ce qui vérifie que le \code{Dockerfile} fonctionne toujours.
+\end{enumerate}
+
+Les tests fabriquent un faux bâtiment (section~\ref{sec:tests}) : la CI n'a pas besoin de télécharger les 195~Mo de données, et le tout dure environ une minute pour chaque tâche (43~s pour les tests et 55~s pour l'image sur un de nos runs).
+
+\section{Le travail avec Git et GitHub}
+Nous n'écrivons jamais directement sur \code{main}. Chaque évolution suit le même chemin :
+\begin{enumerate}
+  \item créer une branche (\code{git switch -c interface-docker-tests}) ;
+  \item faire les modifications, lancer \code{pytest} et \code{ruff} en local ;
+  \item pousser la branche et ouvrir une \textbf{pull request} vers \code{main} ;
+  \item attendre que la CI soit verte, relire, puis fusionner ;
+  \item marquer les versions livrées par un \textbf{tag} : \code{v1.0} désigne la version rendue.
+\end{enumerate}
+
+Quelques exemples de pull requests du projet :
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l L@{}}
+\toprule
+\textbf{Branche} & \textbf{Contenu} \\
+\midrule
+\code{complet} & le projet complet : données, modèle, API, interface, tests, notebook, ADR, Docker, DVC \\
+\code{tp} & ajout des travaux pratiques du module dans le dossier \code{TP/} \\
+\code{interface-docker-tests} & interface améliorée, Docker sans root avec contrôle de santé, tests de comportement, de l'interface et de Docker (EL YOUNESSI Soulaimane) \\
+\code{fiche-modele} & fiche du modèle, version 1.0.0, rapport mis à jour \\
+\code{deploiement-final} & dossier \code{deploy/} et section déploiement du rapport \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Ce que la CI nous a appris}
+Le dépôt contient aussi les travaux pratiques du module (dossier \code{TP/}), avec leur propre workflow. Leur cohabitation avec le projet a provoqué deux incidents instructifs :
+\begin{itemize}
+  \item \textbf{Une configuration héritée.} Le workflow d'un TP échouait sur \code{ruff} alors que son code n'avait pas changé : sans fichier de configuration dans son dossier, \code{ruff} remontait jusqu'au \code{ruff.toml} du projet, plus strict (lignes de 110 caractères, imports triés). Un \code{ruff.toml} propre à chaque TP a réglé le problème. Leçon : un outil cherche sa configuration dans les dossiers parents.
+  \item \textbf{Un tag qui déclenche trop de choses.} Le tag \code{v1.0} du projet a déclenché la publication de l'image d'un TP, dont le workflow réagissait à tous les tags commençant par \code{v}. Nous avons restreint ce workflow aux tags à trois numéros (\code{v*.*.*}). Leçon : les déclencheurs d'un workflow doivent être aussi précis que possible.
+\end{itemize}
+
+% =====================================================================
+\chapter{Versionnement des données avec DVC}
+\label{chap:dvc}
+
+\section{Le problème}
+Un modèle est le produit de trois choses : le code, les paramètres et les \textbf{données}. Git versionne très bien le code, mais il n'est pas fait pour les fichiers de données : chaque version d'un gros fichier resterait pour toujours dans l'historique, le dépôt grossirait à chaque modification, et GitHub refuse les fichiers de plus de 100~Mo. À l'inverse, ne pas versionner les données du tout empêche de savoir avec quelles données exactes un modèle a été entraîné, donc de le reproduire.
+
+DVC (\emph{Data Version Control})~\cite{dvc} résout ce problème : il garde les données hors de Git, et met dans Git une petite fiche qui les identifie de façon certaine.
+
+\section{Le principe : une empreinte dans Git, les données à côté}
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[font=\small,
+  box/.style={draw, rounded corners=3pt, align=center, minimum width=3.3cm, minimum height=1.2cm, fill=white},
+  arr/.style={-{Stealth[length=2.2mm]}, thick, grisfonce}]
+\node[box, draw=bleu] (ws) {\textbf{Dossier de travail}\\{\scriptsize \code{data/batiment.csv}}};
+\node[box, draw=orange, right=2.2cm of ws] (cache) {\textbf{Cache DVC}\\{\scriptsize \code{.dvc/cache/}}};
+\node[box, draw=vert, right=2.2cm of cache] (remote) {\textbf{Stockage DVC}\\{\scriptsize dossier \code{dvc-stockage}}};
+\node[box, draw=violet, below=1.6cm of ws] (git) {\textbf{Git / GitHub}\\{\scriptsize \code{batiment.csv.dvc}}};
+\draw[arr] (ws) -- node[above,font=\scriptsize]{\code{dvc add}} (cache);
+\draw[arr] (cache) -- node[above,font=\scriptsize]{\code{dvc push}} (remote);
+\draw[arr] (remote.south) to[bend left=25] node[below,font=\scriptsize]{\code{dvc pull}} (cache.south);
+\draw[arr] (ws) -- node[left,font=\scriptsize]{\code{git add}, \code{git commit}} (git);
+\end{tikzpicture}
+\caption{Les données vont dans le cache puis le stockage DVC ; seule leur fiche va dans Git.}
+\end{figure}
+
+\begin{enumerate}
+  \item \code{dvc add data/batiment.csv} calcule l'\textbf{empreinte} du fichier (un hash MD5 : 32 caractères qui changent dès qu'un seul octet du fichier change), copie le fichier dans le cache \code{.dvc/cache/} sous le nom de cette empreinte, et écrit une fiche \code{data/batiment.csv.dvc}. Il ajoute aussi \code{batiment.csv} à \code{data/.gitignore}, pour que Git ignore le fichier lui-même.
+  \item On commite la \textbf{fiche} avec Git. Elle ne fait que quelques lignes :
+\begin{lstlisting}
+outs:
+- md5: (empreinte MD5 du fichier, 32 caractères hexadécimaux)
+  size: 612560
+  hash: md5
+  path: batiment.csv
+\end{lstlisting}
+  \item \code{dvc push} envoie le contenu du cache vers le \textbf{stockage DVC} (le \emph{remote}).
+  \item Un coéquipier fait \code{git pull}, qui lui apporte la fiche, puis \code{dvc pull}, qui va chercher dans le stockage le fichier correspondant exactement à cette empreinte.
+\end{enumerate}
+
+Le lien est alors établi : \textbf{un commit Git désigne une fiche, la fiche désigne une empreinte, l'empreinte désigne un fichier de données précis}. En revenant à un ancien commit (\code{git checkout}) puis \code{dvc checkout}, on retrouve les données de l'époque.
+
+\section{Les commandes utilisées dans le projet}
+\begin{lstlisting}
+dvc init                              # crée .dvc/ et .dvcignore (versionnés par Git)
+dvc add data/batiment.csv             # crée data/batiment.csv.dvc
+git add data/batiment.csv.dvc data/.gitignore .dvc
+git commit -m "Données : Hog_office_Betsy 2016-2017"
+mkdir %USERPROFILE%\dvc-stockage
+dvc remote add --local -d stockage %USERPROFILE%\dvc-stockage
+dvc push                              # copie les données dans le stockage
+dvc status                            # le fichier a-t-il changé depuis dvc add ?
+\end{lstlisting}
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l L l@{}}
+\toprule
+\textbf{Fichier} & \textbf{Rôle} & \textbf{Dans Git ?} \\
+\midrule
+\code{.dvc/config} & configuration partagée de DVC & oui \\
+\code{.dvc/config.local} & configuration propre à une machine (notre stockage) & non \\
+\code{.dvc/cache/} & copies des données, rangées par empreinte & non \\
+\code{.dvcignore} & fichiers que DVC doit ignorer & oui \\
+\code{data/batiment.csv.dvc} & la fiche : empreinte, taille, chemin & \textbf{oui} \\
+\code{data/batiment.csv} & les données elles-mêmes & \textbf{non} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Notre choix de stockage, et sa limite}
+Nous avons déclaré le stockage avec l'option \code{--local} : il est enregistré dans \code{.dvc/config.local}, qui reste sur le PC, et il pointe vers un dossier de ce même PC. C'était le choix le plus simple, sans compte ni service extérieur. Sa conséquence est importante, et nous préférons la dire : \textbf{un coéquipier qui clone le dépôt ne peut pas faire \code{dvc pull}}, car il ne connaît ni n'atteint ce stockage. Il régénère alors les données avec \code{python -m monprojet.data}, qui retélécharge le BDG2 et produit le même fichier.
+
+DVC garde néanmoins son intérêt principal : la fiche commitée permet de \textbf{vérifier} que les données régénérées sont exactement celles qui ont servi (même empreinte, \code{dvc status} propre).
+
+\section{Les améliorations possibles}
+\begin{itemize}
+  \item \textbf{Un stockage partagé} : DVC sait utiliser un dossier réseau, un serveur SSH, Google Drive ou un stockage objet de type S3. Il suffit d'ajouter le remote sans \code{--local} pour que toute l'équipe puisse faire \code{dvc pull}.
+  \item \textbf{Un pipeline DVC} (\code{dvc.yaml}) : décrire les étapes \code{data} puis \code{train}, avec leurs entrées et leurs sorties. \code{dvc repro} ne relancerait alors que ce qui a changé, et le modèle serait versionné comme les données.
+  \item \textbf{Les métriques} : \code{models/metriques.json} pourrait être suivi par \code{dvc metrics} pour comparer les scores d'une version à l'autre.
+\end{itemize}
+
+% =====================================================================
+\chapter{Déploiement et accès public}
+\label{chap:deploiement}
+
+\section{Ce qu'on attend d'un déploiement}
+Déployer, c'est rendre l'application utilisable par d'autres personnes que ses développeurs, à une adresse qu'elles peuvent ouvrir. Il faut pour cela une machine qui fait tourner les conteneurs en permanence, une adresse publique, et le chiffrement HTTPS. Nous avons distingué deux besoins :
+\begin{itemize}
+  \item \textbf{l'installation} : n'importe qui doit pouvoir installer l'application sur son PC à partir du dépôt (tag \code{v1.0}, \code{README}, \code{docker compose up}). Ce besoin est rempli et vérifié : un membre de l'équipe a installé le projet sur sa propre machine, à partir de GitHub, et les tests y passent ;
+  \item \textbf{l'accès en ligne} : une adresse publique que le professeur peut ouvrir.
+\end{itemize}
+
+\section{Une image prête pour un hébergeur}
+Un hébergeur gratuit de conteneurs n'offre en général ni volumes, ni plusieurs conteneurs, et impose un port. Le dossier \code{deploy/} (annexe~\ref{ann:conteneurs}) contient donc une image adaptée :
+\begin{itemize}
+  \item elle copie les données préparées du bâtiment (\code{deploy/batiment.csv}, 612~Ko) ;
+  \item elle \textbf{entraîne le modèle pendant la construction} ; \code{train.py} ne sauvegarde le modèle que s'il bat la baseline de 10\,\%, sinon la construction échoue à l'étape suivante (\code{test -f models/modele.joblib}) ;
+  \item le script \code{start.sh} lance l'API à l'intérieur du conteneur seulement (\code{127.0.0.1:8000}), attend qu'elle réponde à \code{/health}, puis lance l'interface sur le port imposé par l'hébergeur (\code{\$PORT}) : seule l'interface est exposée ;
+  \item la clé arrive par une variable d'environnement de l'hébergeur ; elle n'est jamais écrite dans le dépôt.
+\end{itemize}
+
+\section{Les solutions essayées}
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l L L@{}}
+\toprule
+\textbf{Solution} & \textbf{Ce que nous avons constaté} & \textbf{Résultat} \\
+\midrule
+Hugging Face Spaces & l'option Docker est devenue payante ; l'offre gratuite se limite à Gradio et aux pages statiques & écartée \\
+Render (offre gratuite) & conteneur Docker construit depuis GitHub, 512~Mo de mémoire, mise en veille après 15 minutes sans visite~\cite{render} ; la création du service demande une carte bancaire & écartée (pas de carte) \\
+\textbf{PC de l'équipe + tunnel Cloudflare} & gratuit, sans compte ni carte ; adresse publique en HTTPS tant que le PC tourne & \textbf{retenue pour la démonstration} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Le tunnel Cloudflare}
+\subsection{Le principe}
+Rendre accessible un service qui tourne sur un PC personnel pose d'habitude deux problèmes : le PC n'a pas d'adresse publique (il est derrière la box ou le réseau de l'école), et ouvrir un port vers lui est risqué. Un \textbf{tunnel} inverse le sens de la connexion : un petit programme, \code{cloudflared}, lancé sur le PC, ouvre lui-même une connexion \textbf{sortante} et chiffrée vers le réseau de Cloudflare~\cite{cloudflare}. Cloudflare attribue une adresse publique en HTTPS et fait passer par ce tunnel les requêtes qu'elle reçoit.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[font=\small,
+  box/.style={draw, rounded corners=3pt, align=center, minimum width=2.7cm, minimum height=1.1cm, fill=white},
+  arr/.style={-{Stealth[length=2.2mm]}, thick, grisfonce}]
+\node[box, draw=grisfonce] (prof) {Navigateur\\{\scriptsize du professeur}};
+\node[box, draw=orange, right=1.3cm of prof] (cf) {\textbf{Cloudflare}\\{\scriptsize \code{\ldots.trycloudflare.com}}};
+\node[box, draw=bleu, right=1.6cm of cf] (cfd) {\code{cloudflared}\\{\scriptsize sur notre PC}};
+\node[box, draw=violet, right=1.1cm of cfd] (ui) {Interface\\{\scriptsize \code{localhost:8501}}};
+\node[box, draw=bleu, below=1.0cm of ui] (api) {API\\{\scriptsize \code{api:8000}, clé}};
+\draw[arr] (prof) -- node[above,font=\scriptsize]{HTTPS} (cf);
+\draw[arr, vert, very thick] (cfd) -- node[above,font=\scriptsize]{tunnel sortant} (cf);
+\draw[arr] (cfd) -- (ui);
+\draw[arr] (ui) -- (api);
+\begin{scope}[on background layer]
+\node[draw=bleu, dashed, rounded corners, fill=bleu!4, inner sep=7pt, fit=(cfd)(ui)(api), label={[anchor=south west,font=\scriptsize]north west:notre PC (Docker Compose)}] {};
+\end{scope}
+\end{tikzpicture}
+\caption{Le tunnel : c'est notre PC qui ouvre la connexion vers Cloudflare.}
+\end{figure}
+
+\subsection{La mise en œuvre}
+\begin{lstlisting}
+winget install --id Cloudflare.cloudflared     # une seule fois (Windows)
+docker compose up -d --build                    # l'application sur notre PC
+cloudflared tunnel --url http://localhost:8501  # fenêtre à laisser ouverte
+\end{lstlisting}
+
+Au lancement, \code{cloudflared} vérifie la connectivité (résolution DNS, connexions UDP et TCP vers le réseau de Cloudflare), choisit le protocole QUIC, puis affiche l'adresse attribuée. Extrait du journal de notre essai :
+\begin{lstlisting}
+Requesting new quick Tunnel on trycloudflare.com...
+Your quick Tunnel has been created! Visit it at:
+https://industries-ocean-precipitation-bottles.trycloudflare.com
+SUMMARY: Environment is healthy. cloudflared will use 'quic' as primary protocol.
+Registered tunnel connection ... location=mad01 protocol=quic
+\end{lstlisting}
+
+\subsection{La vérification}
+Nous avons ouvert cette adresse sur un téléphone en données mobiles (4G), donc depuis un réseau extérieur, et fait une prévision complète : choix du 15 août 2017, saisie de la clé, affichage du total (27\,184~kWh), du pic à 12~h et de la courbe. Le résultat était identique à celui obtenu en local.
+
+\subsection{Sécurité et limites}
+\begin{itemize}
+  \item \textbf{Seule l'interface passe par le tunnel} ; l'API n'est pas exposée, et elle exige toujours la clé. Une personne qui obtient l'adresse voit l'interface mais ne peut lancer aucune prévision sans la clé.
+  \item \textbf{L'adresse change à chaque lancement} du tunnel : elle ne peut pas figurer dans ce rapport, elle est communiquée le jour de la démonstration.
+  \item \textbf{Le PC doit rester allumé}, Docker et la fenêtre du tunnel ouverts.
+  \item Cloudflare l'indique lui-même au lancement : ces tunnels rapides, sans compte, servent à expérimenter et n'ont \textbf{aucune garantie de disponibilité}. Pour une mise en service réelle, il faudrait un tunnel nommé sur un compte Cloudflare, avec un domaine fixe, ou l'image de \code{deploy/} sur un hébergeur payant.
+\end{itemize}
 
 % =====================================================================
 \chapter{Décisions, risques et limites}
@@ -503,15 +1149,34 @@ Clé divulguée & usage non autorisé & clé hors de Git et de l'image, à chang
   \item Une seule période de test (été-automne 2017) ; une validation croisée temporelle (\code{TimeSeriesSplit}) serait plus solide.
   \item La température du jour prévu est la température mesurée, pas une prévision météo.
   \item L'API ne prévoit que les jours présents dans les données ; prévoir réellement demain demande de lui fournir la consommation du jour et la météo prévue.
-  \item La soirée est mal prévue (section 4.4) ; MAPE encore élevée (35\,\%).
+  \item La soirée est mal prévue (section~\ref{sec:jour}) ; MAPE encore élevée (35\,\%).
 \end{itemize}
 
 \section{Perspectives}
 Ajouter l'humidité et la température prévue ; tester d'autres bâtiments du BDG2 en changeant la variable \code{BATIMENT} ; suivre les entraînements avec MLflow ; publier l'image depuis la CI pour chaque version ; surveiller l'écart entre prévision et réalité en production et réentraîner quand il augmente.
 
 % =====================================================================
-\chapter{Organisation du travail}
+\chapter{Gestion du projet et retour d'expérience}
 
+\section{Déroulement}
+Le projet a suivi les séances du module : chaque séance apportait une brique (API, interface, paquet Python, suivi des expériences, conteneurs, intégration continue, versionnement des données, tests), d'abord travaillée en TP sur un exemple commun, puis appliquée au projet.
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l L@{}}
+\toprule
+\textbf{Étape} & \textbf{Livrables} \\
+\midrule
+Conception & étude de conception (problème, utilisateurs, données, approche, validation, architecture, risques), structure du dépôt \\
+Données et modèle & téléchargement et nettoyage, variables, découpage, baseline et modèles, critère d'acceptation (ADR~001 et 002) \\
+Application & prévision, API et sa sécurité (ADR~003), interface Streamlit \\
+Industrialisation & tests, intégration continue, Docker, DVC ; fusion du projet complet dans \code{main} (9 décembre 2026) \\
+Finalisation & interface et Docker améliorés, tests de comportement, fiche du modèle, image de déploiement, tunnel, rapport ; tag \code{v1.0} (21 décembre 2026) \\
+Soutenance & démonstration et présentation (28 décembre 2026) \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Répartition du travail}
 Pour des raisons techniques (machines indisponibles pendant une grande partie du projet), la répartition a été adaptée : BENLAAMA Issam et EL BERRANI Salaheddine ont été responsables de la partie tests.
 
 \begin{center}
@@ -519,13 +1184,41 @@ Pour des raisons techniques (machines indisponibles pendant une grande partie du
 \toprule
 \textbf{Membre} & \textbf{Parties} \\
 \midrule
-EL BELLAOUI Amr & structure du dépôt, étude de conception, données (\code{config.py}, \code{data.py}), exploration (notebook), modèle (\code{train.py}), prévision (\code{predict.py}), API, intégration continue, décisions d'architecture (ADR), versionnement des données (DVC) \\
+EL BELLAOUI Amr & structure du dépôt, étude de conception, données (\code{config.py}, \code{data.py}), exploration (notebook), modèle (\code{train.py}), prévision (\code{predict.py}), API, intégration continue, décisions d'architecture (ADR), versionnement des données (DVC), fiche du modèle, déploiement \\
 EL YOUNESSI Soulaimane & interface Streamlit (\code{ui/}), Docker (\code{Dockerfile}, \code{docker-compose.yml}), tests de comportement, de l'interface et de Docker \\
 BENLAAMA Issam & tests des données et du modèle (\code{test\_data.py}, \code{test\_train.py}, \code{test\_predict.py}) \\
 EL BERRANI Salaheddine & tests de l'API (\code{test\_api.py} : codes 200, 401, 404, 422, 503) et validation de l'installation en suivant le README \\
 \bottomrule
 \end{tabularx}
 \end{center}
+
+\section{Difficultés rencontrées et solutions}
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}L L L@{}}
+\toprule
+\textbf{Difficulté} & \textbf{Cause} & \textbf{Solution} \\
+\midrule
+Des valeurs inventées dans les longs trous de données & \code{interpolate(limit=6)} remplit les 6 premières heures de n'importe quel trou & fonction qui mesure chaque trou et n'interpole que ceux de 6~h au plus ; test dédié \\
+Tous les tests de l'API en erreur & un champ nommé \code{date} avec le type \code{date} : Pydantic confond le nom du champ et le type & import \code{datetime as dt} et type \code{dt.date} \\
+L'interface affichait « API injoignable » alors que l'API tournait & l'état de l'API était mis en cache 60 secondes & suppression du cache sur la vérification de santé \\
+L'interface démarrait avant l'API dans Docker & aucun ordre de démarrage & contrôle de santé et \code{depends\_on: service\_healthy} \\
+Installation impossible sur un PC (\code{scipy} introuvable) & une version ancienne de pip & mise à jour de pip, puis installation normale \\
+Commandes qui échouaient sous Windows & mélange de PowerShell et de l'invite de commandes & documentation des commandes pour l'invite de commandes \\
+Pas d'hébergement gratuit & Docker payant sur Hugging Face, carte bancaire exigée par Render & démonstration depuis notre PC avec un tunnel Cloudflare \\
+Deux workflows de CI qui se gênaient & configuration \code{ruff} héritée, tags trop larges & une configuration par dossier, déclencheurs précis \\
+Deux membres sans machine utilisable & pannes matérielles & travail regroupé, puis répartition adaptée \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Ce que nous retenons}
+\begin{itemize}
+  \item \textbf{La baseline d'abord.} Sans la méthode « J-7 », un score de 181~kWh ne voudrait rien dire. Avec elle, il veut dire « 45\,\% d'erreur en moins que ce que ferait un gestionnaire sans modèle ».
+  \item \textbf{Le temps ne se mélange pas.} Le découpage chronologique et la règle des 24~heures sont ce qui rend nos chiffres crédibles.
+  \item \textbf{Les tests trouvent les vrais problèmes.} Le bug d'interpolation, invisible à l'œil, a été trouvé par un test.
+  \item \textbf{Écrire les décisions fait gagner du temps.} Les ADR nous ont évité de rediscuter plusieurs fois des mêmes choix, et ils servent maintenant à les expliquer.
+  \item \textbf{Une application n'est pas un notebook.} Le modèle a pris une petite partie du temps ; l'API, l'interface, les tests, Docker, la CI et le déploiement ont pris la plus grande.
+\end{itemize}
 
 % =====================================================================
 \chapter{Conclusion}
@@ -534,21 +1227,1563 @@ Nous avons construit une application complète de prévision de la consommation 
 
 Le gradient boosting réduit de 45\,\% l'erreur de la méthode naïve sur le second semestre 2017, au-delà de notre critère de 10\,\%. L'analyse d'un jour particulier montre aussi ses limites : la soirée est mal prévue, et la qualité dépend beaucoup de la période. Ces constats guident la suite : de meilleures variables, plusieurs périodes de test, et une surveillance du modèle en service.
 
+\section*{Bilan par rapport aux objectifs}
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}L L@{}}
+\toprule
+\textbf{Objectif} & \textbf{Résultat} \\
+\midrule
+Prévoir les 24 heures d'un jour pour un bâtiment réel & oui, à partir de relevés publics de 2016--2017 \\
+Faire mieux qu'une méthode naïve, d'au moins 10\,\% & 45,2\,\% d'erreur en moins sur le test, critère fixé avant la mesure \\
+Mesurer honnêtement & découpage chronologique, variables d'au moins 24~h, test utilisé une seule fois \\
+Servir le modèle & API REST protégée par une clé, avec des erreurs claires \\
+Le rendre utilisable & interface Streamlit, export CSV \\
+Garantir la qualité & 51 tests, dont des tests de comportement ; intégration continue à chaque changement \\
+Le rendre installable et reproductible & Docker, versions figées, DVC, guide d'installation, tag \code{v1.0} \\
+Le rendre accessible & adresse publique temporaire par un tunnel ; image prête pour un hébergeur \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section*{Perspectives}
+À court terme, trois améliorations auraient le plus d'effet : remplacer la température mesurée par une prévision météo, pour mesurer l'erreur dans les conditions réelles ; ajouter des variables qui décrivent la soirée, point faible du modèle ; évaluer sur plusieurs périodes (validation croisée temporelle) pour une mesure plus solide. À plus long terme, le projet pourrait s'étendre à d'autres bâtiments du BDG2 (le bâtiment est un simple paramètre, \code{BATIMENT}), partager le stockage DVC avec toute l'équipe, et surveiller en continu l'écart entre la prévision et la réalité pour décider quand réentraîner.
+
+Au-delà du résultat chiffré, ce projet nous a appris qu'une application intelligente est d'abord une application : la plus grande partie du travail n'a pas porté sur le modèle, mais sur tout ce qui permet de lui faire confiance et de l'utiliser.
+
 % =====================================================================
+% =====================================================================
+\begin{thebibliography}{99}
+\addcontentsline{toc}{chapter}{Références}
+
+\bibitem{miller2020} C.~Miller, A.~Kathirgamanathan, B.~Picchetti et al. \emph{The Building Data Genome Project~2, energy meter data from the ASHRAE Great Energy Predictor III competition}. Scientific Data, 7, 368, 2020. \url{https://doi.org/10.1038/s41597-020-00712-x}
+
+\bibitem{bdg2github} BUDS Lab. \emph{Building Data Genome Project~2} : données et code. \url{https://github.com/buds-lab/building-data-genome-project-2} (version 1.0 archivée sur Zenodo : \url{https://doi.org/10.5281/zenodo.3887306}).
+
+\bibitem{gepiii2020} C.~Miller, P.~Arjunan, A.~Kathirgamanathan et al. \emph{The ASHRAE Great Energy Predictor III competition: Overview and results}. Science and Technology for the Built Environment, 26(10), 1427--1447, 2020.
+
+\bibitem{kaggle2019} ASHRAE. \emph{ASHRAE -- Great Energy Predictor III}, concours Kaggle, 2019. \url{https://www.kaggle.com/c/ashrae-energy-prediction}
+
+\bibitem{hong2016} T.~Hong et S.~Fan. \emph{Probabilistic electric load forecasting: A tutorial review}. International Journal of Forecasting, 32(3), 914--938, 2016.
+
+\bibitem{hyndman2021} R.~J.~Hyndman et G.~Athanasopoulos. \emph{Forecasting: Principles and Practice}, 3\textsuperscript{e} édition. OTexts, 2021. \url{https://otexts.com/fpp3/}
+
+\bibitem{friedman2001} J.~H.~Friedman. \emph{Greedy function approximation: A gradient boosting machine}. The Annals of Statistics, 29(5), 1189--1232, 2001.
+
+\bibitem{ke2017} G.~Ke, Q.~Meng, T.~Finley et al. \emph{LightGBM: A highly efficient gradient boosting decision tree}. Advances in Neural Information Processing Systems 30, 2017.
+
+\bibitem{pedregosa2011} F.~Pedregosa, G.~Varoquaux, A.~Gramfort et al. \emph{Scikit-learn: Machine learning in Python}. Journal of Machine Learning Research, 12, 2825--2830, 2011. Documentation : \url{https://scikit-learn.org}
+
+\bibitem{mckinney2010} W.~McKinney. \emph{Data structures for statistical computing in Python}. Proceedings of the 9th Python in Science Conference, 56--61, 2010. Documentation de pandas : \url{https://pandas.pydata.org}
+
+\bibitem{sculley2015} D.~Sculley, G.~Holt, D.~Golovin et al. \emph{Hidden technical debt in machine learning systems}. Advances in Neural Information Processing Systems 28, 2015.
+
+\bibitem{mitchell2019} M.~Mitchell, S.~Wu, A.~Zaldivar et al. \emph{Model cards for model reporting}. Proceedings of the Conference on Fairness, Accountability, and Transparency (FAT*), 220--229, 2019.
+
+\bibitem{nygard2011} M.~Nygard. \emph{Documenting architecture decisions}, 2011. \url{https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions}
+
+\bibitem{fastapi} FastAPI, documentation officielle. \url{https://fastapi.tiangolo.com}
+
+\bibitem{pydantic} Pydantic, documentation officielle. \url{https://docs.pydantic.dev}
+
+\bibitem{streamlit} Streamlit, documentation officielle (dont \emph{AppTest} pour les tests d'applications). \url{https://docs.streamlit.io}
+
+\bibitem{pytest} pytest, documentation officielle. \url{https://docs.pytest.org}
+
+\bibitem{docker} Docker, documentation officielle (Dockerfile, Docker Compose). \url{https://docs.docker.com}
+
+\bibitem{githubactions} GitHub Actions, documentation officielle. \url{https://docs.github.com/actions}
+
+\bibitem{dvc} DVC (\emph{Data Version Control}), documentation officielle. \url{https://dvc.org/doc}
+
+\bibitem{cloudflare} Cloudflare Tunnel, documentation officielle. \url{https://developers.cloudflare.com/cloudflare-one/connections/connect-apps}
+
+\bibitem{render} Render, \emph{Deploy for Free}, documentation officielle. \url{https://render.com/docs/free}
+
+\end{thebibliography}
+
 \appendix
-\chapter{Commandes}
+\chapter{Arborescence du dépôt}\label{ann:arbo}
+Dépôt \depot, version \code{v1.0}. Les dossiers \code{data/} et \code{models/} ne contiennent dans Git qu'un fichier vide (\code{.gitkeep}) et la fiche DVC ; le dossier \code{TP/}, qui regroupe les travaux pratiques du module, est omis.
 \begin{lstlisting}
-python -m venv .venv ; .venv\Scripts\Activate.ps1
+prevision-consommation-electrique/
+|-- README.md                  guide d'installation et d'utilisation
+|-- requirements.txt           versions figées (développement)
+|-- requirements-docker.txt    versions figées (image Docker)
+|-- pytest.ini, ruff.toml      configuration des tests et du style
+|-- .env.example               modèle du fichier de secrets (API_KEY, CORS_ORIGINS, API_URL)
+|-- .gitignore, .dockerignore, .dvcignore
+|-- Dockerfile                 image de l'application
+|-- docker-compose.yml         API + interface
+|-- .github/workflows/ci.yml   intégration continue
+|-- .dvc/                      configuration DVC
+|-- data/
+|   |-- batiment.csv.dvc       fiche DVC des données
+|-- models/                    modele.joblib, metriques.json (produits par train.py)
+|-- monprojet/                 le paquet Python
+|   |-- __init__.py            version 1.0.0
+|   |-- config.py              chemins, bâtiment, dates de découpage, seuil
+|   |-- data.py                téléchargement, nettoyage, variables, découpage
+|   |-- train.py               baseline, modèles, choix, test, sauvegarde
+|   |-- predict.py             prévision des 24 heures d'un jour
+|   |-- api/
+|       |-- main.py            routes /health et /v1/prevision
+|       |-- schemas.py         schémas Pydantic
+|       |-- securite.py        vérification de la clé
+|-- ui/
+|   |-- app.py                 interface Streamlit
+|   |-- affichage.py           mise en forme des résultats
+|-- tests/                     51 tests pytest (conftest.py : faux bâtiment)
+|-- notebooks/exploration.ipynb
+|-- deploy/                    image de déploiement en ligne (Dockerfile, start.sh, batiment.csv)
+|-- docs/
+    |-- etude-de-conception.md
+    |-- model_card.md          fiche du modèle
+    |-- adr/                   001-seuil, 002-validation, 003-api-et-securite
+    |-- rapport/               ce rapport (LaTeX et PDF)
+\end{lstlisting}
+
+\chapter{Guide d'installation et d'utilisation}\label{ann:install}
+Ce guide suppose Windows avec l'invite de commandes (\code{cmd}), Git, Python~3.11 ou plus récent, et Docker Desktop. Sous Linux ou macOS, seules l'activation de l'environnement (\code{source .venv/bin/activate}) et la copie de fichier (\code{cp}) changent.
+
+\section*{1. Récupérer la version livrée}
+\begin{lstlisting}
+git clone https://github.com/amr2444/prevision-consommation-electrique.git
+cd prevision-consommation-electrique
+git checkout v1.0
+\end{lstlisting}
+
+\section*{2. Préparer l'environnement Python}
+\begin{lstlisting}
+python -m venv .venv
+.venv\Scripts\activate.bat
+python -m pip install --upgrade pip
 pip install -r requirements.txt
-python -m monprojet.data                 # données (≈195 Mo, une fois)
-python -m monprojet.train                # choix, mesure, sauvegarde du modèle
-python -m monprojet.predict 2017-08-15   # prévision d'un jour
-python -m pytest ; ruff check monprojet tests ui
-copy .env.example .env                   # puis choisir une clé
+\end{lstlisting}
+
+\section*{3. Données, modèle et clé}
+\begin{lstlisting}
+python -m monprojet.data            # télécharge le BDG2 (≈195 Mo, une seule fois)
+python -m monprojet.train           # choix du modèle, test, sauvegarde (≈36 s)
+copy .env.example .env              # puis remplacer API_KEY par une clé secrète
+python -c "import secrets; print(secrets.token_urlsafe(16))"
+\end{lstlisting}
+
+\section*{4. Vérifier}
+\begin{lstlisting}
+python -m pytest                    # 51 tests
+ruff check monprojet tests ui       # style
+python -m monprojet.predict 2017-08-15
+\end{lstlisting}
+
+\section*{5. Lancer l'application}
+Avec Docker (recommandé) :
+\begin{lstlisting}
+docker compose up -d --build
+docker compose ps                   # attendre « healthy » pour l'API
+\end{lstlisting}
+Puis ouvrir \url{http://localhost:8501} (interface) et \url{http://localhost:8000/docs} (documentation de l'API).
+
+Sans Docker, dans deux fenêtres où l'environnement est activé :
+\begin{lstlisting}
 uvicorn monprojet.api.main:app --env-file .env
 python -m streamlit run ui/app.py
-docker compose up -d --build
-dvc init --subdir ; dvc add data/batiment.csv ; dvc push
+\end{lstlisting}
+
+\section*{6. Adresse publique temporaire}
+\begin{lstlisting}
+cloudflared tunnel --url http://localhost:8501
+\end{lstlisting}
+
+\section*{7. Arrêter}
+\begin{lstlisting}
+docker compose down
+\end{lstlisting}
+\chapter{Exemple d'échange avec l'API}\label{ann:json}
+Requête (la clé est remplacée par des points) :
+\begin{lstlisting}
+POST /v1/prevision HTTP/1.1
+Host: localhost:8000
+Content-Type: application/json
+X-API-Key: ........
+
+{"date": "2017-08-15"}
+\end{lstlisting}
+Réponse \code{200} (les 3 premières heures ; la réponse complète en contient 24) :
+\begin{lstlisting}
+{
+  "batiment": "Hog_office_Betsy",
+  "date": "2017-08-15",
+  "modele": "gradient_boosting",
+  "periode": "test",
+  "total_prevu_kwh": 27184.4,
+  "pic": {
+    "heure": "2017-08-15T12:00",
+    "prevision_kwh": 1569.0
+  },
+  "heures": [
+    {
+      "heure": "2017-08-15T00:00",
+      "prevision_kwh": 921.1,
+      "baseline_kwh": 955.5,
+      "reel_kwh": 1026.5
+    },
+    {
+      "heure": "2017-08-15T01:00",
+      "prevision_kwh": 753.0,
+      "baseline_kwh": 937.0,
+      "reel_kwh": 962.8
+    },
+    {
+      "heure": "2017-08-15T02:00",
+      "prevision_kwh": 708.6,
+      "baseline_kwh": 934.6,
+      "reel_kwh": 931.8
+    },
+    "... 21 autres heures ..."
+  ]
+}
+\end{lstlisting}
+
+Réponses d'erreur :
+\begin{lstlisting}
+401  {"detail": "Clé API absente ou invalide"}
+422  {"detail": [{"type": "...", "loc": ["body", "date"], "msg": "...", ...}]}
+404  {"detail": "Pas de prévision possible pour le 2015-01-01 : choisissez une date entre le ... et le ..."}
+503  {"detail": "Modèle non chargé : lancez python -m monprojet.train puis redémarrez l'API."}
+\end{lstlisting}
+\chapter{Code source principal}\label{ann:code}
+Le code complet, avec son historique, est dans le dépôt. Les fichiers ci-dessous sont ceux de la version \code{v1.0}.
+\section{Le paquet \code{monprojet}}
+\subsection*{\code{monprojet/config.py}}
+\begin{lstlisting}[language=Python]
+"""Chemins et paramètres du projet.
+
+Tout ce qui peut changer (bâtiment, dates de découpage, chemins) est ici,
+pour ne jamais l'écrire « en dur » dans le reste du code.
+"""
+
+import os
+from pathlib import Path
+
+# --- Chemins ---------------------------------------------------------------
+RACINE = Path(__file__).resolve().parent.parent
+DOSSIER_DATA = Path(os.getenv("DOSSIER_DATA", RACINE / "data"))
+DOSSIER_MODELS = Path(os.getenv("DOSSIER_MODELS", RACINE / "models"))
+
+FICHIER_DONNEES = DOSSIER_DATA / "batiment.csv"
+FICHIER_MODELE = DOSSIER_MODELS / "modele.joblib"
+FICHIER_METRIQUES = DOSSIER_MODELS / "metriques.json"
+
+# --- Source des données : Building Data Genome Project 2 -------------------
+BATIMENT = os.getenv("BATIMENT", "Hog_office_Betsy")
+SITE = BATIMENT.split("_")[0]  # le site est le début du nom : "Hog"
+
+_BASE_URL = (
+    "https://media.githubusercontent.com/media/"
+    "buds-lab/building-data-genome-project-2/master/data"
+)
+URL_ELECTRICITE = f"{_BASE_URL}/meters/cleaned/electricity_cleaned.csv"
+URL_METEO = f"{_BASE_URL}/weather/weather.csv"
+
+# --- Découpage temporel (jamais aléatoire) ---------------------------------
+# entraînement : 2016            -> le modèle apprend
+# validation   : 1er semestre 2017 -> on choisit le meilleur modèle
+# test         : 2e semestre 2017  -> on mesure la performance finale
+DEBUT_VALIDATION = "2017-01-01"
+DEBUT_TEST = "2017-07-01"
+
+# --- Prévision --------------------------------------------------------------
+HORIZON = 24  # on prévoit les 24 prochaines heures
+LAGS = [24, 48, 168]  # consommation il y a 1 jour, 2 jours, 1 semaine
+TROU_MAX_INTERPOLATION = 6  # on bouche les trous de 6 h maximum
+
+# --- Critère d'acceptation (voir docs/adr/001-seuil.md) --------------------
+SEUIL_GAIN_MAE = 0.10  # le modèle doit battre la baseline d'au moins 10 %
+
+GRAINE = 42
+
+
+# --- API (lus à chaque appel : les tests peuvent les changer) ----------------
+def cle_api() -> str | None:
+    """La clé que les clients doivent présenter (fichier .env, jamais dans Git)."""
+    return os.getenv("API_KEY") or None
+
+
+def origines_cors() -> list[str]:
+    """Les pages web autorisées à appeler l'API depuis un navigateur."""
+    brut = os.getenv("CORS_ORIGINS", "http://localhost:8501,http://127.0.0.1:8501")
+    return [o.strip() for o in brut.split(",") if o.strip()]
+\end{lstlisting}
+
+\subsection*{\code{monprojet/data.py}}
+\begin{lstlisting}[language=Python]
+"""Chargement, nettoyage, création des variables et découpage temporel.
+
+Utilisation :
+    python -m monprojet.data      # télécharge et prépare data/batiment.csv
+"""
+
+import http.client
+import shutil
+import urllib.request
+from pathlib import Path
+
+import pandas as pd
+from pandas.tseries.holiday import USFederalHolidayCalendar
+
+from monprojet import config
+
+CIBLE = "consommation_kwh"
+
+FEATURES = [
+    "temperature",
+    "heure",
+    "jour_semaine",
+    "mois",
+    "week_end",
+    "ferie",
+    *[f"lag_{d}" for d in config.LAGS],
+    "moyenne_24h",
+    "moyenne_7j",
+]
+
+
+# --------------------------------------------------------------------------
+# 1. Téléchargement (une seule fois)
+# --------------------------------------------------------------------------
+def _telecharger_fichier(url: str, destination: Path, essais: int = 3) -> Path:
+    """Télécharge un fichier par morceaux (reprend en cas de coupure).
+    Ne fait rien si le fichier existe déjà."""
+    if destination.exists():
+        print(f"Déjà présent : {destination.name}")
+        return destination
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    temporaire = destination.with_suffix(".part")
+
+    for essai in range(1, essais + 1):
+        deja = temporaire.stat().st_size if temporaire.exists() else 0
+        requete = urllib.request.Request(url, headers={"Range": f"bytes={deja}-"})
+        try:
+            with urllib.request.urlopen(requete, timeout=60) as reponse, \
+                    open(temporaire, "ab" if deja else "wb") as f:
+                if deja and reponse.status != 206:  # le serveur ignore la reprise
+                    f.seek(0)
+                    f.truncate()
+                shutil.copyfileobj(reponse, f, length=1024 * 1024)
+            temporaire.rename(destination)
+            print(f"Téléchargé : {destination.name}")
+            return destination
+        except (OSError, http.client.HTTPException) as erreur:
+            print(f"Coupure ({erreur}), nouvel essai {essai}/{essais}...")
+    raise RuntimeError(f"Échec du téléchargement de {url}")
+
+
+def telecharger(batiment: str = config.BATIMENT) -> pd.DataFrame:
+    """Récupère la consommation du bâtiment et la météo de son site,
+    puis les enregistre dans data/batiment.csv.
+
+    Le fichier source contient ~1 500 bâtiments (175 Mo) : on le télécharge
+    une fois dans data/brut/, puis on ne garde que la colonne de notre bâtiment.
+    """
+    site = batiment.split("_")[0]
+    brut = config.DOSSIER_DATA / "brut"
+    print("Téléchargement des données brutes (≈195 Mo au total, patience)...")
+    f_elec = _telecharger_fichier(config.URL_ELECTRICITE, brut / "electricity_cleaned.csv")
+    f_meteo = _telecharger_fichier(config.URL_METEO, brut / "weather.csv")
+
+    conso = pd.read_csv(
+        f_elec,
+        usecols=["timestamp", batiment],
+        parse_dates=["timestamp"],
+    ).rename(columns={batiment: CIBLE})
+
+    meteo = pd.read_csv(
+        f_meteo,
+        usecols=["timestamp", "site_id", "airTemperature"],
+        parse_dates=["timestamp"],
+    )
+    meteo = (
+        meteo[meteo["site_id"] == site]
+        .drop(columns="site_id")
+        .rename(columns={"airTemperature": "temperature"})
+    )
+
+    df = conso.merge(meteo, on="timestamp", how="left")
+    config.DOSSIER_DATA.mkdir(parents=True, exist_ok=True)
+    df.to_csv(config.FICHIER_DONNEES, index=False)
+    print(f"Enregistré : {config.FICHIER_DONNEES} ({len(df)} lignes)")
+    return df
+
+
+# --------------------------------------------------------------------------
+# 2. Chargement et nettoyage
+# --------------------------------------------------------------------------
+def charger(chemin=config.FICHIER_DONNEES) -> pd.DataFrame:
+    """Lit data/batiment.csv et renvoie une série horaire propre,
+    indexée par la date-heure."""
+    df = pd.read_csv(chemin, parse_dates=["timestamp"]).set_index("timestamp")
+    return nettoyer(df)
+
+
+def nettoyer(df: pd.DataFrame) -> pd.DataFrame:
+    """- force un pas horaire régulier (les heures manquantes deviennent NaN)
+    - bouche les petits trous (≤ 6 h) par interpolation
+    - supprime les consommations négatives (impossibles)
+    """
+    df = df.sort_index()
+    df = df[~df.index.duplicated(keep="first")]
+    df = df.asfreq("h")
+
+    df.loc[df[CIBLE] < 0, CIBLE] = float("nan")
+    lim = config.TROU_MAX_INTERPOLATION
+    df[CIBLE] = _boucher_petits_trous(df[CIBLE], lim)
+    df["temperature"] = _boucher_petits_trous(df["temperature"], lim)
+    return df
+
+
+def _boucher_petits_trous(serie: pd.Series, taille_max: int) -> pd.Series:
+    """Interpole uniquement les trous de `taille_max` heures au plus.
+
+    Attention : interpolate(limit=6) ne suffit pas, il remplit les 6 premières
+    heures de n'importe quel trou, même d'une semaine. Ici, un long trou reste
+    entièrement vide (ces heures seront ensuite écartées par preparer()).
+    """
+    manquant = serie.isna()
+    numero_trou = (~manquant).cumsum()                       # même numéro pour toutes les heures d'un trou
+    taille_trou = manquant.groupby(numero_trou).transform("sum")
+    remplie = serie.interpolate(limit_area="inside")
+    return remplie.where(~manquant | (taille_trou <= taille_max))
+
+
+# --------------------------------------------------------------------------
+# 3. Variables explicatives (features)
+# --------------------------------------------------------------------------
+def ajouter_features(df: pd.DataFrame) -> pd.DataFrame:
+    """Ajoute les variables calendrier et historiques.
+
+    Attention à la fuite temporelle : on prévoit jusqu'à 24 h à l'avance,
+    donc on n'utilise que des valeurs vieilles d'au moins 24 h
+    (lags ≥ 24, moyennes glissantes décalées de 24 h).
+    """
+    df = df.copy()
+    idx = df.index
+
+    df["heure"] = idx.hour
+    df["jour_semaine"] = idx.dayofweek  # 0 = lundi
+    df["mois"] = idx.month
+    df["week_end"] = (idx.dayofweek >= 5).astype(int)
+
+    # le bâtiment est aux États-Unis : jours fériés fédéraux américains
+    jours_feries = USFederalHolidayCalendar().holidays(idx.min(), idx.max())
+    df["ferie"] = idx.normalize().isin(jours_feries).astype(int)
+
+    for d in config.LAGS:
+        df[f"lag_{d}"] = df[CIBLE].shift(d)
+
+    passe = df[CIBLE].shift(config.HORIZON)
+    df["moyenne_24h"] = passe.rolling(24).mean()
+    df["moyenne_7j"] = passe.rolling(168).mean()
+    return df
+
+
+def preparer(chemin=config.FICHIER_DONNEES) -> pd.DataFrame:
+    """Chargement + nettoyage + features, sans les lignes incomplètes."""
+    df = ajouter_features(charger(chemin))
+    return df.dropna(subset=FEATURES + [CIBLE])
+
+
+# --------------------------------------------------------------------------
+# 4. Découpage temporel
+# --------------------------------------------------------------------------
+def decouper(df: pd.DataFrame):
+    """Découpe dans l'ordre du temps : entraînement / validation / test.
+    Jamais de mélange aléatoire (voir docs/adr/002-validation.md)."""
+    train = df[df.index < config.DEBUT_VALIDATION]
+    val = df[(df.index >= config.DEBUT_VALIDATION) & (df.index < config.DEBUT_TEST)]
+    test = df[df.index >= config.DEBUT_TEST]
+    return train, val, test
+
+
+def X_y(df: pd.DataFrame):
+    return df[FEATURES], df[CIBLE]
+
+
+if __name__ == "__main__":
+    telecharger()
+    train, val, test = decouper(preparer())
+    print(f"train : {len(train)} h | validation : {len(val)} h | test : {len(test)} h")
+\end{lstlisting}
+
+\subsection*{\code{monprojet/train.py}}
+\begin{lstlisting}[language=Python]
+"""Entraînement, évaluation et sauvegarde du modèle.
+
+Utilisation :
+    python -m monprojet.train
+"""
+
+import json
+
+import joblib
+import numpy as np
+import pandas as pd
+from sklearn.compose import ColumnTransformer
+from sklearn.ensemble import HistGradientBoostingRegressor
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_absolute_error, mean_squared_error
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
+
+from monprojet import config
+from monprojet.data import CIBLE, FEATURES, X_y, decouper, preparer
+
+CATEGORIELLES = ["heure", "jour_semaine", "mois"]
+
+
+# --------------------------------------------------------------------------
+# Métriques
+# --------------------------------------------------------------------------
+def evaluer(y_vrai, y_pred) -> dict:
+    y_vrai, y_pred = np.asarray(y_vrai), np.asarray(y_pred)
+    return {
+        "mae": round(float(mean_absolute_error(y_vrai, y_pred)), 2),
+        "rmse": round(float(np.sqrt(mean_squared_error(y_vrai, y_pred))), 2),
+        "mape": round(float(np.mean(np.abs((y_vrai - y_pred) / y_vrai)) * 100), 2),
+    }
+
+
+# --------------------------------------------------------------------------
+# Modèles candidats
+# --------------------------------------------------------------------------
+def baseline(df: pd.DataFrame) -> pd.Series:
+    """Baseline naïve : même heure, 7 jours avant."""
+    return df["lag_168"]
+
+
+def candidats() -> dict:
+    numeriques = [f for f in FEATURES if f not in CATEGORIELLES]
+    lineaire = make_pipeline(
+        ColumnTransformer(
+            [
+                ("cat", OneHotEncoder(handle_unknown="ignore"), CATEGORIELLES),
+                ("num", StandardScaler(), numeriques),
+            ]
+        ),
+        LinearRegression(),
+    )
+    arbres = HistGradientBoostingRegressor(
+        max_iter=400, learning_rate=0.05, random_state=config.GRAINE
+    )
+    return {"regression_lineaire": lineaire, "gradient_boosting": arbres}
+
+
+# --------------------------------------------------------------------------
+# Pipeline complet
+# --------------------------------------------------------------------------
+def entrainer() -> dict:
+    df = preparer()
+    train, val, test = decouper(df)
+    X_train, y_train = X_y(train)
+    X_val, y_val = X_y(val)
+
+    # 1. Choix du modèle sur la validation
+    resultats = {"baseline": evaluer(y_val, baseline(val))}
+    for nom, modele in candidats().items():
+        modele.fit(X_train, y_train)
+        resultats[nom] = evaluer(y_val, modele.predict(X_val))
+        print(f"[validation] {nom:20s} {resultats[nom]}")
+    print(f"[validation] {'baseline':20s} {resultats['baseline']}")
+
+    meilleur = min(candidats(), key=lambda n: resultats[n]["mae"])
+    print(f"Meilleur modèle : {meilleur}")
+
+    # 2. Réentraînement sur train + validation, puis test final
+    train_val = pd.concat([train, val])
+    modele = candidats()[meilleur].fit(*X_y(train_val))
+    X_test, y_test = X_y(test)
+    score_test = evaluer(y_test, modele.predict(X_test))
+    score_baseline = evaluer(y_test, baseline(test))
+    gain = 1 - score_test["mae"] / score_baseline["mae"]
+    accepte = gain >= config.SEUIL_GAIN_MAE
+
+    print(f"[test] {meilleur} {score_test}")
+    print(f"[test] baseline {score_baseline}")
+    print(f"Gain MAE vs baseline : {gain:.1%} -> {'ACCEPTÉ' if accepte else 'REFUSÉ'}"
+          f" (seuil {config.SEUIL_GAIN_MAE:.0%})")
+
+    # 3. Sauvegarde
+    metriques = {
+        "batiment": config.BATIMENT,
+        "modele": meilleur,
+        "validation": resultats,
+        "test": {"modele": score_test, "baseline": score_baseline},
+        "gain_mae": round(gain, 4),
+        "accepte": accepte,
+    }
+    config.DOSSIER_MODELS.mkdir(parents=True, exist_ok=True)
+    if accepte:
+        joblib.dump({"modele": modele, "features": FEATURES, "cible": CIBLE},
+                    config.FICHIER_MODELE)
+        print(f"Modèle sauvegardé : {config.FICHIER_MODELE}")
+    config.FICHIER_METRIQUES.write_text(
+        json.dumps(metriques, indent=2, ensure_ascii=False), encoding="utf-8"
+    )
+    return metriques
+
+
+if __name__ == "__main__":
+    entrainer()
+\end{lstlisting}
+
+\subsection*{\code{monprojet/predict.py}}
+\begin{lstlisting}[language=Python]
+"""Chargement du modèle et prévision des 24 heures d'une journée.
+
+Utilisation :
+    python -m monprojet.predict 2017-08-15
+
+Le modèle prévoit la consommation heure par heure d'un jour J. Toutes les
+variables historiques (lags, moyennes glissantes) ont au moins 24 h : elles
+sont connues la veille au soir. La température du jour J est lue dans les
+données ; en production, ce serait la température *prévue* par la météo
+(voir docs/etude-de-conception.md, section 7).
+"""
+
+import json
+import sys
+from dataclasses import dataclass
+from datetime import date
+from pathlib import Path
+
+import joblib
+import pandas as pd
+
+from monprojet import config
+from monprojet.data import CIBLE, ajouter_features, charger
+
+
+class DateHorsDonnees(ValueError):
+    """La date demandée n'a pas assez d'historique, ou pas de données."""
+
+
+@dataclass
+class Previsionniste:
+    modele: object
+    features: list[str]
+    historique: pd.DataFrame  # données nettoyées + features, indexées par l'heure
+    nom_modele: str = "inconnu"
+
+    @classmethod
+    def charger(
+        cls,
+        fichier_modele: Path = config.FICHIER_MODELE,
+        fichier_donnees: Path = config.FICHIER_DONNEES,
+        fichier_metriques: Path = config.FICHIER_METRIQUES,
+    ) -> "Previsionniste":
+        """Charge le modèle sauvegardé par train.py et l'historique du bâtiment.
+        Lève FileNotFoundError si l'un des deux manque."""
+        if not Path(fichier_modele).exists():
+            raise FileNotFoundError(f"Modèle introuvable : {fichier_modele}")
+        paquet = joblib.load(fichier_modele)
+        historique = ajouter_features(charger(fichier_donnees))
+        nom = "inconnu"
+        if Path(fichier_metriques).exists():
+            nom = json.loads(Path(fichier_metriques).read_text(encoding="utf-8")).get("modele", nom)
+        return cls(paquet["modele"], paquet["features"], historique, nom)
+
+    # ------------------------------------------------------------------
+    def dates_disponibles(self) -> tuple[date, date]:
+        """Première et dernière date que l'on peut prévoir."""
+        complet = self.historique.dropna(subset=self.features)
+        return complet.index.min().date(), complet.index.max().date()
+
+    def prevoir(self, jour: date) -> dict:
+        """Prévision heure par heure du jour demandé, avec la consommation
+        réelle et la baseline (même heure, 7 jours avant) pour comparaison."""
+        debut = pd.Timestamp(jour)
+        heures = self.historique.loc[debut: debut + pd.Timedelta(hours=23)]
+        if len(heures) < 24 or heures[self.features].isna().any().any():
+            premier, dernier = self.dates_disponibles()
+            raise DateHorsDonnees(
+                f"Pas de prévision possible pour le {jour} : choisissez une date "
+                f"entre le {premier} et le {dernier}, sans trou dans les données."
+            )
+
+        prevision = self.modele.predict(heures[self.features])
+        lignes = []
+        for (moment, ligne), prevu in zip(heures.iterrows(), prevision, strict=True):
+            reel = ligne[CIBLE]
+            lignes.append({
+                "heure": moment.strftime("%Y-%m-%dT%H:%M"),
+                "prevision_kwh": round(float(prevu), 2),
+                "baseline_kwh": round(float(ligne["lag_168"]), 2),
+                "reel_kwh": None if pd.isna(reel) else round(float(reel), 2),
+            })
+
+        # Le modèle final est entraîné sur 2016 + 1er semestre 2017 : seules les dates
+        # de la période de test donnent une idée honnête de sa qualité.
+        periode = "test" if debut >= pd.Timestamp(config.DEBUT_TEST) else "entrainement"
+
+        total_prevu = sum(lg["prevision_kwh"] for lg in lignes)
+        pic = max(lignes, key=lambda lg: lg["prevision_kwh"])
+        return {
+            "batiment": config.BATIMENT,
+            "date": jour.isoformat(),
+            "modele": self.nom_modele,
+            "periode": periode,
+            "total_prevu_kwh": round(total_prevu, 1),
+            "pic": {"heure": pic["heure"], "prevision_kwh": pic["prevision_kwh"]},
+            "heures": lignes,
+        }
+
+
+def main(argv: list[str] | None = None) -> int:
+    argv = sys.argv[1:] if argv is None else argv
+    if len(argv) != 1:
+        print("Usage : python -m monprojet.predict AAAA-MM-JJ")
+        return 2
+    try:
+        prev = Previsionniste.charger()
+        resultat = prev.prevoir(date.fromisoformat(argv[0]))
+    except (FileNotFoundError, DateHorsDonnees, ValueError) as erreur:
+        print(erreur)
+        return 1
+    print(f"{resultat['batiment']} · {resultat['date']} · modèle : {resultat['modele']}")
+    print(f"{'heure':>6} {'prévu':>9} {'réel':>9} {'baseline':>9}")
+    for lg in resultat["heures"]:
+        reel = "-" if lg["reel_kwh"] is None else f"{lg['reel_kwh']:.1f}"
+        print(f"{lg['heure'][-5:]:>6} {lg['prevision_kwh']:9.1f} {reel:>9} {lg['baseline_kwh']:9.1f}")
+    print(f"Total prévu : {resultat['total_prevu_kwh']} kWh · pic à {resultat['pic']['heure'][-5:]}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+\end{lstlisting}
+
+\section{L'API}
+\subsection*{\code{monprojet/api/main.py}}
+\begin{lstlisting}[language=Python]
+"""API de prévision de la consommation électrique.
+
+Lancement : uvicorn monprojet.api.main:app --reload --env-file .env
+"""
+from contextlib import asynccontextmanager
+
+from fastapi import APIRouter, Depends, FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+
+from monprojet import __version__, config
+from monprojet.api.schemas import DemandePrevision, HealthOut, PrevisionOut
+from monprojet.api.securite import exiger_cle_api
+from monprojet.predict import DateHorsDonnees, Previsionniste
+
+etat: dict = {}
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Le modèle et l'historique sont chargés une seule fois, au démarrage
+    try:
+        etat["previsionniste"] = Previsionniste.charger()
+    except FileNotFoundError:
+        etat["previsionniste"] = None  # l'API démarre quand même ; /health le signale
+    yield
+    etat.clear()
+
+
+app = FastAPI(
+    title="API Prévision consommation électrique",
+    version=__version__,
+    description="Prévision heure par heure de la consommation électrique d'un bâtiment.",
+    lifespan=lifespan,
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=config.origines_cors(),
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type", "X-API-Key"],
+)
+
+
+@app.get("/health", response_model=HealthOut)
+def health() -> HealthOut:
+    prev = etat.get("previsionniste")
+    if prev is None:
+        return HealthOut(status="ok", modele_charge=False)
+    premiere, derniere = prev.dates_disponibles()
+    return HealthOut(status="ok", modele_charge=True, premiere_date=premiere, derniere_date=derniere)
+
+
+router = APIRouter(prefix="/v1", dependencies=[Depends(exiger_cle_api)])
+
+
+@router.post("/prevision", response_model=PrevisionOut)
+def prevision(demande: DemandePrevision) -> PrevisionOut:
+    prev = etat.get("previsionniste")
+    if prev is None:
+        raise HTTPException(
+            status_code=503,
+            detail="Modèle non chargé : lancez python -m monprojet.train puis redémarrez l'API.",
+        )
+    try:
+        return PrevisionOut(**prev.prevoir(demande.date))
+    except DateHorsDonnees as erreur:
+        raise HTTPException(status_code=404, detail=str(erreur)) from erreur
+
+
+app.include_router(router)
+\end{lstlisting}
+
+\subsection*{\code{monprojet/api/schemas.py}}
+\begin{lstlisting}[language=Python]
+"""Schémas d'entrée et de sortie de l'API, validés par Pydantic."""
+import datetime as dt  # « dt.date » : un champ s'appelle date, le type ne doit pas porter le même nom
+
+from pydantic import BaseModel, ConfigDict, Field
+
+
+class DemandePrevision(BaseModel):
+    """Le jour dont on veut la courbe de consommation heure par heure."""
+
+    model_config = ConfigDict(
+        extra="forbid",  # un champ inconnu est refusé (422), pas ignoré en silence
+        json_schema_extra={"examples": [{"date": "2017-08-15"}]},
+    )
+
+    date: dt.date = Field(description="Jour à prévoir (AAAA-MM-JJ)")
+
+
+class HeurePrevue(BaseModel):
+    heure: str = Field(description="Début de l'heure, AAAA-MM-JJTHH:MM")
+    prevision_kwh: float = Field(description="Consommation prévue (kWh)")
+    baseline_kwh: float = Field(description="Même heure, 7 jours avant (kWh)")
+    reel_kwh: float | None = Field(description="Consommation mesurée, si connue (kWh)")
+
+
+class Pic(BaseModel):
+    heure: str
+    prevision_kwh: float
+
+
+class PrevisionOut(BaseModel):
+    batiment: str
+    date: dt.date
+    modele: str
+    periode: str = Field(description="« test » si la date n'a pas servi à l'entraînement")
+    total_prevu_kwh: float
+    pic: Pic
+    heures: list[HeurePrevue]
+
+
+class HealthOut(BaseModel):
+    status: str
+    modele_charge: bool
+    premiere_date: dt.date | None = None
+    derniere_date: dt.date | None = None
+\end{lstlisting}
+
+\subsection*{\code{monprojet/api/securite.py}}
+\begin{lstlisting}[language=Python]
+"""La clé API : chaque client présente sa clé dans l'en-tête X-API-Key."""
+import secrets
+
+from fastapi import Header, HTTPException, status
+
+from monprojet import config
+
+
+def exiger_cle_api(x_api_key: str | None = Header(default=None)) -> None:
+    """Refuse la requête si la clé est absente ou fausse."""
+    cle_attendue = config.cle_api()
+    if not cle_attendue:
+        # Le serveur n'a pas de clé : erreur de configuration, pas la faute du client
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="API_KEY n'est pas configurée : lancez uvicorn avec --env-file .env",
+        )
+    # compare_digest met le même temps quelle que soit la position du premier caractère faux
+    if x_api_key is None or not secrets.compare_digest(x_api_key, cle_attendue):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Clé API absente ou invalide",
+        )
+\end{lstlisting}
+
+\section{L'interface}
+\subsection*{\code{ui/app.py}}
+\begin{lstlisting}[language=Python]
+"""Interface Streamlit : la courbe de consommation prévue pour un jour choisi.
+
+Lancement : python -m streamlit run ui/app.py
+(l'API doit tourner : uvicorn monprojet.api.main:app --env-file .env)
+"""
+import os
+import sys
+from datetime import date
+from pathlib import Path
+
+import httpx
+import streamlit as st
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))   # pour trouver affichage.py, où que l'on lance
+from affichage import erreurs_du_jour, kwh, nom_fichier_csv, tableau_heures  # noqa: E402
+
+st.set_page_config(page_title="Prévision de consommation", page_icon="!", layout="wide")
+st.title("Prévision de la consommation électrique")
+
+with st.sidebar:
+    url = st.text_input("URL de l'API", os.getenv("API_URL", "http://localhost:8000"))
+    cle = st.text_input("Clé API", type="password")
+    st.caption("La clé est celle du fichier .env de l'API. Elle n'est jamais affichée.")
+
+
+def sante(url: str) -> dict | None:
+    """Pas de cache : si l'API démarre après l'interface, un simple rechargement suffit."""
+    try:
+        return httpx.get(f"{url}/health", timeout=5).json()
+    except (httpx.HTTPError, ValueError):
+        return None
+
+
+etat = sante(url)
+if etat is None:
+    st.error("API injoignable : l'API est-elle lancée, et l'URL est-elle juste ?")
+    st.stop()
+if not etat["modele_charge"]:
+    st.warning("L'API tourne, mais aucun modèle n'est chargé : lancez `python -m monprojet.train`.")
+    st.stop()
+
+premiere = date.fromisoformat(etat["premiere_date"])
+derniere = date.fromisoformat(etat["derniere_date"])
+jour = st.date_input(
+    "Jour à prévoir",
+    value=date(2017, 8, 15) if premiere <= date(2017, 8, 15) <= derniere else derniere,
+    min_value=premiere,
+    max_value=derniere,
+)
+st.caption("Les dates à partir du 1er juillet 2017 n'ont pas servi à l'entraînement (période de test).")
+
+if not cle:
+    st.info("Entrez la clé API dans la barre de gauche pour lancer une prévision.")
+
+if st.button("Prévoir", type="primary", disabled=not cle):
+    try:
+        r = httpx.post(f"{url}/v1/prevision", json={"date": jour.isoformat()},
+                       headers={"X-API-Key": cle}, timeout=30)
+    except httpx.HTTPError:
+        st.error("API injoignable.")
+        st.stop()
+    if r.status_code == 401:
+        st.error("Clé API refusée (401) : vérifiez la clé dans la barre de gauche.")
+        st.stop()
+    if r.status_code != 200:
+        st.warning(f"L'API a refusé la demande (erreur {r.status_code}) : {r.json().get('detail')}")
+        st.stop()
+
+    res = r.json()
+    courbes = tableau_heures(res)
+    erreurs = erreurs_du_jour(courbes)
+
+    c1, c2, c3 = st.columns(3)
+    c1.metric("Total prévu", kwh(res["total_prevu_kwh"]))
+    c2.metric("Pic prévu", kwh(res["pic"]["prevision_kwh"]), f"à {res['pic']['heure'][-5:]}",
+              delta_color="off")
+    if erreurs is not None:
+        c3.metric("Erreur moyenne (MAE) du jour", f"{erreurs['mae_modele']:.1f} kWh",
+                  f"baseline : {erreurs['mae_baseline']:.1f} kWh", delta_color="off")
+
+    if res["periode"] != "test":
+        st.info("Ce jour a servi à l'entraînement : la prévision paraît meilleure qu'en conditions réelles.")
+
+    st.subheader(f"{res['batiment']} · {res['date']} · modèle : {res['modele']}")
+    st.line_chart(courbes, y_label="kWh", x_label="heure")
+    with st.expander("Tableau heure par heure"):
+        st.dataframe(courbes, use_container_width=True)
+    st.download_button("Télécharger la prévision (CSV)", courbes.to_csv().encode("utf-8"),
+                       file_name=nom_fichier_csv(res), mime="text/csv")
+\end{lstlisting}
+
+\subsection*{\code{ui/affichage.py}}
+\begin{lstlisting}[language=Python]
+"""Mise en forme de la réponse de l'API pour l'interface.
+
+Ces fonctions ne dépendent pas de Streamlit : elles se testent seules (tests/test_ui.py).
+"""
+import pandas as pd
+
+NOMS_COURBES = {
+    "prevision_kwh": "Prévision",
+    "reel_kwh": "Consommation réelle",
+    "baseline_kwh": "Baseline (J-7)",
+}
+
+
+def tableau_heures(reponse: dict) -> pd.DataFrame:
+    """Les 24 heures de la réponse, indexées par « HH:MM », avec des noms de colonnes lisibles."""
+    df = pd.DataFrame(reponse["heures"])
+    df["heure"] = pd.to_datetime(df["heure"]).dt.strftime("%H:%M")
+    return df.set_index("heure").rename(columns=NOMS_COURBES)[list(NOMS_COURBES.values())]
+
+
+def erreurs_du_jour(tableau: pd.DataFrame) -> dict | None:
+    """MAE du modèle et de la baseline sur la journée ; None si la consommation réelle manque."""
+    reel = tableau["Consommation réelle"]
+    if reel.isna().any():
+        return None
+    mae_modele = (tableau["Prévision"] - reel).abs().mean()
+    mae_baseline = (tableau["Baseline (J-7)"] - reel).abs().mean()
+    gain = 1 - mae_modele / mae_baseline if mae_baseline else 0.0
+    return {"mae_modele": round(float(mae_modele), 1), "mae_baseline": round(float(mae_baseline), 1),
+            "gain": round(float(gain), 3)}
+
+
+def kwh(valeur: float) -> str:
+    """27184.4 -> « 27 184 kWh » (espace comme séparateur des milliers)."""
+    return f"{valeur:,.0f} kWh".replace(",", " ")
+
+
+def nom_fichier_csv(reponse: dict) -> str:
+    return f"prevision_{reponse['batiment']}_{reponse['date']}.csv"
+\end{lstlisting}
+
+\chapter{Conteneurs et déploiement}\label{ann:conteneurs}
+\subsection*{\code{Dockerfile}}
+\begin{lstlisting}
+# Image de l'application : le code et ses bibliothèques, sans les données, le modèle ni le secret.
+# Construire : docker build -t prevision-conso:local .
+# La même image sert l'API (CMD ci-dessous) et l'interface (commande remplacée dans docker-compose.yml).
+FROM python:3.11-slim
+
+WORKDIR /app
+
+# Les bibliothèques d'abord : cette couche reste en cache tant que la liste ne change pas
+COPY requirements-docker.txt .
+RUN pip install --no-cache-dir -r requirements-docker.txt
+
+# Le code ensuite (il change plus souvent)
+COPY monprojet ./monprojet
+COPY ui ./ui
+
+# Le modèle et les données arrivent au lancement par des volumes (docker-compose.yml)
+ENV DOSSIER_DATA=/app/data \
+    DOSSIER_MODELS=/app/models \
+    PYTHONUNBUFFERED=1
+
+# Sécurité : l'application ne tourne pas en root dans le conteneur
+RUN useradd --create-home --uid 1000 app
+USER app
+
+EXPOSE 8000 8501
+# 0.0.0.0 : écouter toutes les interfaces, sinon l'API est injoignable depuis l'extérieur du conteneur
+CMD ["uvicorn", "monprojet.api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+\end{lstlisting}
+
+\subsection*{\code{docker-compose.yml}}
+\begin{lstlisting}
+# L'API et l'interface, chacune dans son conteneur, avec la même image.
+# Avant : python -m monprojet.data && python -m monprojet.train (pour avoir data/ et models/),
+#         puis copy .env.example .env et changer API_KEY
+# Lancer : docker compose up -d --build      État : docker compose ps      Arrêter : docker compose down
+services:
+  api:
+    build: .
+    image: prevision-conso:local
+    env_file: .env
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./models:/app/models:ro
+      - ./data:/app/data:ro
+    restart: unless-stopped
+    healthcheck:                       # « healthy » quand /health répond
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s                # le chargement du modèle et de l'historique prend quelques secondes
+
+  ui:
+    image: prevision-conso:local
+    command: ["python", "-m", "streamlit", "run", "ui/app.py",
+              "--server.address=0.0.0.0", "--server.port=8501", "--server.headless=true"]
+    environment:
+      API_URL: http://api:8000         # dans le réseau de Compose, l'API se joint par le nom de son service
+    ports:
+      - "8501:8501"
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy     # l'interface attend que l'API soit prête
+\end{lstlisting}
+
+\subsection*{\code{.dockerignore}}
+\begin{lstlisting}
+.git/
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+# données, modèle et secret : ils arrivent au lancement
+data/
+models/
+.env
+.dvc/
+# ce qui ne sert pas à faire tourner l'application
+notebooks/
+tests/
+docs/
+\end{lstlisting}
+
+\subsection*{\code{requirements-docker.txt}}
+\begin{lstlisting}
+# Ce dont l'image a besoin pour servir l'API et l'interface, versions figées.
+# Ni jupyter, ni matplotlib, ni pytest, ni dvc : on n'explore, ne teste ni ne versionne dans l'image.
+numpy==2.4.4
+pandas==3.0.2
+scikit-learn==1.8.0
+joblib==1.5.3
+fastapi==0.141.1
+uvicorn[standard]==0.54.0
+httpx==0.28.1
+streamlit==1.66.1
+\end{lstlisting}
+
+\subsection*{\code{deploy/Dockerfile}}
+\begin{lstlisting}
+# Image de déploiement en ligne (Render, offre gratuite) : un seul conteneur, un seul port public.
+# Construire depuis la RACINE du dépôt : docker build -f deploy/Dockerfile -t prevision-conso:deploiement .
+# Différence avec le Dockerfile de la racine : un hébergeur gratuit n'a pas de volumes, donc
+# les données du bâtiment (deploy/batiment.csv, ≈1 Mo) sont copiées et le modèle est
+# entraîné pendant la construction.
+FROM python:3.11-slim
+
+RUN useradd --create-home --uid 1000 app
+WORKDIR /app
+
+COPY requirements-docker.txt .
+RUN pip install --no-cache-dir -r requirements-docker.txt
+
+COPY --chown=app monprojet ./monprojet
+COPY --chown=app ui ./ui
+COPY --chown=app deploy/batiment.csv ./data/batiment.csv
+COPY --chown=app deploy/start.sh ./start.sh
+RUN mkdir -p /app/models && chown app /app/models
+
+ENV DOSSIER_DATA=/app/data \
+    DOSSIER_MODELS=/app/models \
+    API_URL=http://localhost:8000 \
+    PYTHONUNBUFFERED=1
+
+USER app
+# Entraînement à la construction (≈40 s). train.py ne sauvegarde le modèle que s'il bat la
+# baseline de 10 % : sinon le test échoue et la construction s'arrête.
+RUN python -m monprojet.train && test -f /app/models/modele.joblib
+
+EXPOSE 10000
+CMD ["sh", "start.sh"]
+\end{lstlisting}
+
+\subsection*{\code{deploy/start.sh}}
+\begin{lstlisting}
+#!/bin/sh
+# L'API écoute seulement à l'intérieur du conteneur (127.0.0.1:8000) ;
+# l'interface est la seule porte ouverte sur Internet, sur le port donné par l'hébergeur ($PORT).
+# La clé API_KEY vient des variables d'environnement de l'hébergeur, jamais du code.
+uvicorn monprojet.api.main:app --host 127.0.0.1 --port 8000 &
+
+# On attend que l'API réponde avant d'ouvrir l'interface (chargement de l'historique)
+python - <<'PY'
+import time
+import urllib.request
+
+for _ in range(60):
+    try:
+        urllib.request.urlopen("http://localhost:8000/health", timeout=2)
+        print("API prête")
+        break
+    except Exception:
+        time.sleep(1)
+PY
+
+exec python -m streamlit run ui/app.py \
+    --server.address=0.0.0.0 --server.port="${PORT:-10000}" --server.headless=true
+\end{lstlisting}
+
+\chapter{Intégration continue}\label{ann:ci}
+\subsection*{\code{.github/workflows/ci.yml}}
+\begin{lstlisting}
+# À chaque push sur main et à chaque pull request : style, tests, image Docker.
+# Les tests fabriquent un faux bâtiment : la CI ne télécharge pas les 195 Mo de données.
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: ruff check monprojet tests ui
+      - run: python -m pytest
+
+  image:
+    needs: test                  # seulement si les tests sont verts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: docker build -t prevision-conso:ci .
+\end{lstlisting}
+
+\chapter{Les tests}\label{ann:tests}
+\section{Liste des tests}
+\begin{center}\small\begin{tabularx}{\linewidth}{@{}l L@{}}\toprule \textbf{Fichier} & \textbf{Tests (noms des fonctions)} \\ \midrule
+\code{test\_\allowbreak{}api.py} & \code{test\_\allowbreak{}health\_\allowbreak{}est\_\allowbreak{}public\_\allowbreak{}et\_\allowbreak{}indique\_\allowbreak{}les\_\allowbreak{}dates} \newline \code{test\_\allowbreak{}une\_\allowbreak{}prevision\_\allowbreak{}avec\_\allowbreak{}la\_\allowbreak{}cle} \newline \code{test\_\allowbreak{}sans\_\allowbreak{}la\_\allowbreak{}bonne\_\allowbreak{}cle\_\allowbreak{}401} \newline \code{test\_\allowbreak{}requete\_\allowbreak{}refusee} \newline \code{test\_\allowbreak{}sans\_\allowbreak{}modele\_\allowbreak{}503} \\
+\code{test\_\allowbreak{}comportement.py} & \code{test\_\allowbreak{}un\_\allowbreak{}jour\_\allowbreak{}ouvre\_\allowbreak{}consomme\_\allowbreak{}plus\_\allowbreak{}le\_\allowbreak{}jour\_\allowbreak{}que\_\allowbreak{}la\_\allowbreak{}nuit} \newline \code{test\_\allowbreak{}un\_\allowbreak{}samedi\_\allowbreak{}consomme\_\allowbreak{}moins\_\allowbreak{}qu\_\allowbreak{}un\_\allowbreak{}jour\_\allowbreak{}ouvre} \newline \code{test\_\allowbreak{}le\_\allowbreak{}pic\_\allowbreak{}tombe\_\allowbreak{}pendant\_\allowbreak{}les\_\allowbreak{}heures\_\allowbreak{}de\_\allowbreak{}bureau} \newline \code{test\_\allowbreak{}la\_\allowbreak{}meme\_\allowbreak{}demande\_\allowbreak{}donne\_\allowbreak{}la\_\allowbreak{}meme\_\allowbreak{}prevision} \newline \code{test\_\allowbreak{}l\_\allowbreak{}ordre\_\allowbreak{}des\_\allowbreak{}colonnes\_\allowbreak{}de\_\allowbreak{}l\_\allowbreak{}historique\_\allowbreak{}ne\_\allowbreak{}change\_\allowbreak{}rien} \newline \code{test\_\allowbreak{}les\_\allowbreak{}previsions\_\allowbreak{}restent\_\allowbreak{}plausibles} \\
+\code{test\_\allowbreak{}data.py} & \code{test\_\allowbreak{}les\_\allowbreak{}heures\_\allowbreak{}manquantes\_\allowbreak{}sont\_\allowbreak{}recreees\_\allowbreak{}et\_\allowbreak{}les\_\allowbreak{}petits\_\allowbreak{}trous\_\allowbreak{}bouches} \newline \code{test\_\allowbreak{}les\_\allowbreak{}longs\_\allowbreak{}trous\_\allowbreak{}ne\_\allowbreak{}sont\_\allowbreak{}pas\_\allowbreak{}inventes} \newline \code{test\_\allowbreak{}une\_\allowbreak{}consommation\_\allowbreak{}negative\_\allowbreak{}est\_\allowbreak{}rejetee} \newline \code{test\_\allowbreak{}les\_\allowbreak{}variables\_\allowbreak{}ne\_\allowbreak{}regardent\_\allowbreak{}jamais\_\allowbreak{}moins\_\allowbreak{}de\_\allowbreak{}24\_\allowbreak{}h\_\allowbreak{}en\_\allowbreak{}arriere} \newline \code{test\_\allowbreak{}calendrier\_\allowbreak{}week\_\allowbreak{}end\_\allowbreak{}et\_\allowbreak{}jour\_\allowbreak{}ferie} \newline \code{test\_\allowbreak{}le\_\allowbreak{}decoupage\_\allowbreak{}respecte\_\allowbreak{}l\_\allowbreak{}ordre\_\allowbreak{}du\_\allowbreak{}temps} \\
+\code{test\_\allowbreak{}docker.py} & \code{test\_\allowbreak{}l\_\allowbreak{}image\_\allowbreak{}ne\_\allowbreak{}contient\_\allowbreak{}ni\_\allowbreak{}secret\_\allowbreak{}ni\_\allowbreak{}donnees} \newline \code{test\_\allowbreak{}l\_\allowbreak{}api\_\allowbreak{}ecoute\_\allowbreak{}toutes\_\allowbreak{}les\_\allowbreak{}interfaces} \newline \code{test\_\allowbreak{}l\_\allowbreak{}application\_\allowbreak{}ne\_\allowbreak{}tourne\_\allowbreak{}pas\_\allowbreak{}en\_\allowbreak{}root} \newline \code{test\_\allowbreak{}l\_\allowbreak{}image\_\allowbreak{}a\_\allowbreak{}les\_\allowbreak{}memes\_\allowbreak{}versions\_\allowbreak{}que\_\allowbreak{}le\_\allowbreak{}developpement} \newline \code{test\_\allowbreak{}l\_\allowbreak{}image\_\allowbreak{}n\_\allowbreak{}embarque\_\allowbreak{}pas\_\allowbreak{}les\_\allowbreak{}outils\_\allowbreak{}de\_\allowbreak{}developpement} \newline \code{test\_\allowbreak{}compose\_\allowbreak{}monte\_\allowbreak{}le\_\allowbreak{}modele\_\allowbreak{}en\_\allowbreak{}lecture\_\allowbreak{}seule\_\allowbreak{}et\_\allowbreak{}lit\_\allowbreak{}le\_\allowbreak{}secret\_\allowbreak{}dans\_\allowbreak{}env} \newline \code{test\_\allowbreak{}l\_\allowbreak{}interface\_\allowbreak{}attend\_\allowbreak{}que\_\allowbreak{}l\_\allowbreak{}api\_\allowbreak{}soit\_\allowbreak{}prete} \\
+\code{test\_\allowbreak{}model\_\allowbreak{}card.py} & \code{test\_\allowbreak{}la\_\allowbreak{}fiche\_\allowbreak{}a\_\allowbreak{}toutes\_\allowbreak{}ses\_\allowbreak{}sections} \newline \code{test\_\allowbreak{}la\_\allowbreak{}fiche\_\allowbreak{}donne\_\allowbreak{}la\_\allowbreak{}version\_\allowbreak{}du\_\allowbreak{}code} \newline \code{test\_\allowbreak{}la\_\allowbreak{}fiche\_\allowbreak{}donne\_\allowbreak{}le\_\allowbreak{}seuil\_\allowbreak{}du\_\allowbreak{}code} \newline \code{test\_\allowbreak{}la\_\allowbreak{}fiche\_\allowbreak{}cite\_\allowbreak{}le\_\allowbreak{}batiment\_\allowbreak{}et\_\allowbreak{}toutes\_\allowbreak{}les\_\allowbreak{}variables} \\
+\code{test\_\allowbreak{}predict.py} & \code{test\_\allowbreak{}une\_\allowbreak{}journee\_\allowbreak{}donne\_\allowbreak{}24\_\allowbreak{}heures} \newline \code{test\_\allowbreak{}une\_\allowbreak{}date\_\allowbreak{}d\_\allowbreak{}entrainement\_\allowbreak{}est\_\allowbreak{}signalee} \newline \code{test\_\allowbreak{}une\_\allowbreak{}date\_\allowbreak{}sans\_\allowbreak{}historique\_\allowbreak{}est\_\allowbreak{}refusee} \newline \code{test\_\allowbreak{}sans\_\allowbreak{}modele\_\allowbreak{}le\_\allowbreak{}chargement\_\allowbreak{}echoue\_\allowbreak{}clairement} \\
+\code{test\_\allowbreak{}train.py} & \code{test\_\allowbreak{}les\_\allowbreak{}metriques\_\allowbreak{}sont\_\allowbreak{}justes\_\allowbreak{}sur\_\allowbreak{}un\_\allowbreak{}exemple\_\allowbreak{}calcule\_\allowbreak{}a\_\allowbreak{}la\_\allowbreak{}main} \newline \code{test\_\allowbreak{}le\_\allowbreak{}modele\_\allowbreak{}bat\_\allowbreak{}la\_\allowbreak{}baseline\_\allowbreak{}et\_\allowbreak{}il\_\allowbreak{}est\_\allowbreak{}sauvegarde} \newline \code{test\_\allowbreak{}le\_\allowbreak{}meilleur\_\allowbreak{}modele\_\allowbreak{}est\_\allowbreak{}choisi\_\allowbreak{}sur\_\allowbreak{}la\_\allowbreak{}validation\_\allowbreak{}pas\_\allowbreak{}sur\_\allowbreak{}le\_\allowbreak{}test} \\
+\code{test\_\allowbreak{}ui.py} & \code{test\_\allowbreak{}le\_\allowbreak{}tableau\_\allowbreak{}a\_\allowbreak{}24\_\allowbreak{}lignes\_\allowbreak{}et\_\allowbreak{}des\_\allowbreak{}noms\_\allowbreak{}lisibles} \newline \code{test\_\allowbreak{}les\_\allowbreak{}erreurs\_\allowbreak{}du\_\allowbreak{}jour\_\allowbreak{}calculees\_\allowbreak{}a\_\allowbreak{}la\_\allowbreak{}main} \newline \code{test\_\allowbreak{}sans\_\allowbreak{}consommation\_\allowbreak{}reelle\_\allowbreak{}pas\_\allowbreak{}d\_\allowbreak{}erreur\_\allowbreak{}affichee} \newline \code{test\_\allowbreak{}format\_\allowbreak{}des\_\allowbreak{}kwh\_\allowbreak{}et\_\allowbreak{}du\_\allowbreak{}fichier} \\
+\code{test\_\allowbreak{}ui\_\allowbreak{}app.py} & \code{test\_\allowbreak{}api\_\allowbreak{}injoignable\_\allowbreak{}un\_\allowbreak{}message\_\allowbreak{}clair} \newline \code{test\_\allowbreak{}sans\_\allowbreak{}cle\_\allowbreak{}le\_\allowbreak{}bouton\_\allowbreak{}est\_\allowbreak{}desactive} \newline \code{test\_\allowbreak{}une\_\allowbreak{}prevision\_\allowbreak{}affiche\_\allowbreak{}le\_\allowbreak{}total\_\allowbreak{}et\_\allowbreak{}l\_\allowbreak{}erreur\_\allowbreak{}du\_\allowbreak{}jour} \newline \code{test\_\allowbreak{}une\_\allowbreak{}mauvaise\_\allowbreak{}cle\_\allowbreak{}est\_\allowbreak{}signalee} \\
+\bottomrule\end{tabularx}\end{center}
+Les noms se lisent comme des phrases : un test qui échoue dit directement quelle règle n'est plus respectée. \code{test\_api.py} et \code{test\_predict.py} utilisent des tests paramétrés (\code{@pytest.mark.parametrize}) : une même fonction vérifie plusieurs cas, d'où 51 tests pour 43 fonctions.
+\section{Le faux bâtiment et deux fichiers de tests}
+\subsection*{\code{tests/conftest.py}}
+\begin{lstlisting}[language=Python]
+"""Préparation commune des tests : un faux bâtiment, sans téléchargement.
+
+Les tests ne téléchargent jamais les vraies données (195 Mo) : ils fabriquent
+deux ans de relevés horaires synthétiques, avec les mêmes colonnes que
+data/batiment.csv, dans un dossier temporaire.
+"""
+import os
+import tempfile
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+
+# Les chemins sont lus par monprojet.config à l'import : on les fixe AVANT d'importer monprojet
+_DOSSIER = Path(tempfile.mkdtemp(prefix="pce-tests-"))
+os.environ["DOSSIER_DATA"] = str(_DOSSIER / "data")
+os.environ["DOSSIER_MODELS"] = str(_DOSSIER / "models")
+os.environ["API_KEY"] = "cle-de-test"
+
+CLE = "cle-de-test"
+
+
+def faux_batiment(debut="2016-01-01", fin="2017-12-31 23:00", graine=0) -> pd.DataFrame:
+    """Un bureau : occupé en semaine de 7 h à 19 h, chauffage et climatisation selon la température."""
+    idx = pd.date_range(debut, fin, freq="h")
+    rng = np.random.default_rng(graine)
+    heure, jour = idx.hour, idx.dayofweek
+    temperature = (15 + 12 * np.sin((idx.dayofyear - 110) / 365 * 2 * np.pi)
+                   + 5 * np.sin((heure - 9) / 24 * 2 * np.pi) + rng.normal(0, 2, len(idx)))
+    occupe = ((heure >= 7) & (heure <= 19) & (jour < 5)).astype(float)
+    conso = 80 + 120 * occupe + 2.5 * np.abs(temperature - 18) + rng.normal(0, 8, len(idx))
+    return pd.DataFrame({
+        "timestamp": idx,
+        "consommation_kwh": conso.round(2),
+        "temperature": temperature.round(1),
+    })
+
+
+@pytest.fixture(scope="session")
+def fichier_donnees() -> Path:
+    from monprojet import config
+
+    config.DOSSIER_DATA.mkdir(parents=True, exist_ok=True)
+    faux_batiment().to_csv(config.FICHIER_DONNEES, index=False)
+    return config.FICHIER_DONNEES
+
+
+@pytest.fixture(scope="session")
+def metriques(fichier_donnees) -> dict:
+    """Entraîne une fois pour toute la session (quelques secondes)."""
+    from monprojet.train import entrainer
+
+    return entrainer()
+\end{lstlisting}
+
+\subsection*{\code{tests/test\_data.py}}
+\begin{lstlisting}[language=Python]
+"""Données : nettoyage, variables, et surtout pas de fuite du futur."""
+import numpy as np
+import pandas as pd
+
+from monprojet import config
+from monprojet.data import CIBLE, FEATURES, ajouter_features, decouper, nettoyer, preparer
+
+
+def _serie(n=400, debut="2016-03-01"):
+    idx = pd.date_range(debut, periods=n, freq="h")
+    return pd.DataFrame({CIBLE: np.arange(n, dtype=float), "temperature": 10.0}, index=idx)
+
+
+def test_les_heures_manquantes_sont_recreees_et_les_petits_trous_bouches():
+    df = _serie().drop(pd.Timestamp("2016-03-02 05:00"))
+    propre = nettoyer(df)
+    assert len(propre) == 400                                       # pas horaire régulier
+    assert propre.loc["2016-03-02 05:00", CIBLE] == 29.0            # interpolé entre 28 et 30
+
+
+def test_les_longs_trous_ne_sont_pas_inventes():
+    df = _serie()
+    df.loc["2016-03-03 00:00":"2016-03-03 11:00", CIBLE] = np.nan   # 12 h > TROU_MAX_INTERPOLATION
+    assert nettoyer(df).loc["2016-03-03 00:00":"2016-03-03 11:00", CIBLE].isna().all()
+
+
+def test_une_consommation_negative_est_rejetee():
+    df = _serie()
+    df.iloc[100:110, 0] = -5.0  # 10 h impossibles : trop long pour interpoler
+    assert nettoyer(df).iloc[100:110][CIBLE].isna().all()
+
+
+def test_les_variables_ne_regardent_jamais_moins_de_24_h_en_arriere():
+    df = ajouter_features(_serie())
+    t = pd.Timestamp("2016-03-10 12:00")
+    assert df.loc[t, "lag_24"] == df.loc[t - pd.Timedelta(hours=24), CIBLE]
+    assert df.loc[t, "lag_168"] == df.loc[t - pd.Timedelta(hours=168), CIBLE]
+    # la moyenne sur 24 h s'arrête 24 h avant l'heure prévue
+    fenetre = df.loc[t - pd.Timedelta(hours=47): t - pd.Timedelta(hours=24), CIBLE]
+    assert df.loc[t, "moyenne_24h"] == fenetre.mean()
+
+
+def test_calendrier_week_end_et_jour_ferie():
+    df = ajouter_features(_serie(n=24 * 10, debut="2016-07-01"))
+    assert df.loc["2016-07-02 10:00", "week_end"] == 1              # samedi
+    assert df.loc["2016-07-04 10:00", "ferie"] == 1                 # Independence Day
+    assert df.loc["2016-07-05 10:00", "ferie"] == 0
+
+
+def test_le_decoupage_respecte_l_ordre_du_temps(fichier_donnees):
+    train, val, test = decouper(preparer(fichier_donnees))
+    assert train.index.max() < pd.Timestamp(config.DEBUT_VALIDATION) <= val.index.min()
+    assert val.index.max() < pd.Timestamp(config.DEBUT_TEST) <= test.index.min()
+    assert len(train) and len(val) and len(test)
+    assert not train[FEATURES].isna().any().any()
+\end{lstlisting}
+
+\subsection*{\code{tests/test\_comportement.py}}
+\begin{lstlisting}[language=Python]
+"""Tests de comportement du modèle : ce qu'il a appris, et pas seulement si le code tourne.
+
+Le faux bâtiment de conftest.py est un bureau occupé en semaine de 7 h à 19 h.
+Un modèle qui a appris quelque chose d'utile doit le retrouver.
+"""
+from datetime import date
+
+import pytest
+
+from monprojet.predict import Previsionniste
+
+MARDI = date(2017, 8, 15)
+SAMEDI = date(2017, 8, 19)
+JOURNEE = range(9, 17)      # 9 h à 16 h : bureau occupé
+NUIT = range(0, 5)          # 0 h à 4 h : bureau vide
+
+
+@pytest.fixture(scope="module")
+def prev(metriques):
+    return Previsionniste.charger()
+
+
+def moyenne(res: dict, heures) -> float:
+    valeurs = [h["prevision_kwh"] for h in res["heures"] if int(h["heure"][11:13]) in heures]
+    return sum(valeurs) / len(valeurs)
+
+
+def test_un_jour_ouvre_consomme_plus_le_jour_que_la_nuit(prev):
+    res = prev.prevoir(MARDI)
+    assert moyenne(res, JOURNEE) > moyenne(res, NUIT) * 1.3
+
+
+def test_un_samedi_consomme_moins_qu_un_jour_ouvre(prev):
+    assert moyenne(prev.prevoir(SAMEDI), JOURNEE) < moyenne(prev.prevoir(MARDI), JOURNEE)
+
+
+def test_le_pic_tombe_pendant_les_heures_de_bureau(prev):
+    pic = prev.prevoir(MARDI)["pic"]["heure"]
+    assert 7 <= int(pic[11:13]) <= 19
+
+
+def test_la_meme_demande_donne_la_meme_prevision(prev):
+    assert prev.prevoir(MARDI) == prev.prevoir(MARDI)
+
+
+def test_l_ordre_des_colonnes_de_l_historique_ne_change_rien(prev):
+    # prevoir() doit choisir les variables par leur nom, pas par leur position
+    inverse = prev.historique[list(reversed(prev.historique.columns))]
+    autre = Previsionniste(prev.modele, prev.features, inverse, prev.nom_modele)
+    assert autre.prevoir(MARDI) == prev.prevoir(MARDI)
+
+
+def test_les_previsions_restent_plausibles(prev):
+    maximum = prev.historique["consommation_kwh"].max()
+    for jour in (MARDI, SAMEDI, date(2017, 12, 25)):
+        for h in prev.prevoir(jour)["heures"]:
+            assert 0 <= h["prevision_kwh"] <= 1.5 * maximum
+\end{lstlisting}
+
+\chapter{Décisions d'architecture (ADR)}\label{ann:adr}
+\subsection*{\code{docs/adr/001-seuil.md}}
+\begin{lstlisting}
+# ADR 001 : Critère d'acceptation du modèle (seuil de 10 %)
+
+Date : 09/12/2026 · Auteurs : Benlaama Issam, EL BELLAOUI Amr
+
+## Contexte
+Un modèle de prévision n'a de valeur que s'il fait mieux que ce que le gestionnaire ferait sans lui. La méthode la plus simple est de reprendre la consommation de la même heure, une semaine avant : elle capte déjà le rythme horaire et le rythme de la semaine d'un bâtiment de bureaux. Il faut fixer, **avant** de regarder les résultats du test, à partir de quel gain un modèle mérite d'être mis en service.
+
+## Options étudiées
+1. **Accepter tout modèle meilleur que la baseline** : simple, mais un gain de 1 % ne justifie ni la maintenance d'un modèle, ni le risque d'une erreur de configuration ; sur un seul semestre de test, un tel écart peut venir du hasard.
+2. **Un seuil absolu en kWh** (par exemple MAE < 20 kWh) : parlant, mais il dépend de la taille du bâtiment et ne se transpose pas à un autre bâtiment du jeu de données.
+3. **Un gain relatif sur la MAE : au moins 10 % de moins que la baseline**, mesuré sur le jeu de test (2e semestre 2017) : indépendant de la taille du bâtiment, et assez grand pour ne pas venir d'une fluctuation.
+
+## Décision
+**Le modèle est accepté si sa MAE sur le jeu de test est inférieure d'au moins 10 % à celle de la baseline « même heure, 7 jours avant »** (`SEUIL_GAIN_MAE = 0.10` dans `config.py`). La MAE est la métrique principale parce qu'elle se lit en kWh et s'explique au gestionnaire ; la RMSE (qui pénalise les pics ratés) et la MAPE (comparable entre bâtiments) sont suivies à côté.
+
+Raison principale : le critère doit rester valable si l'on change de bâtiment (variable `BATIMENT`), et prouver un gain réel par rapport à la méthode qui ne coûte rien.
+
+`train.py` applique la règle lui-même : si le gain est inférieur à 10 %, le modèle **n'est pas sauvegardé** (seul `metriques.json` est écrit, avec `"accepte": false`), et l'API ne peut pas le servir.
+
+Résultat obtenu sur Hog_office_Betsy (`python -m monprojet.train`) :
+
+| | MAE validation (S1 2017) | MAE test (S2 2017) | RMSE test | MAPE test |
+|---|---|---|---|---|
+| baseline « J-7 » | 170,4 kWh | 330,9 kWh | 516,3 | 67,7 % |
+| régression linéaire | 142,3 kWh | — | — | — |
+| **gradient boosting** (retenu) | **105,8 kWh** | **181,5 kWh** | 273,5 | 35,3 % |
+
+Gain de MAE sur le test : **45,2 %** ≥ 10 % → **accepté**. Le gradient boosting a été choisi sur la validation (MAE la plus basse), puis mesuré une seule fois sur le test.
+
+## Conséquences
+- **Facilité** : la décision de mise en service est automatique et reproductible ; un réentraînement qui se dégrade ne remplace pas un bon modèle.
+- **Plus difficile** : 10 % est un choix d'équipe, pas une valeur métier ; un gestionnaire pourrait exiger plus. Un modèle refusé laisse l'API sans modèle (503) tant qu'on n'en a pas un meilleur.
+- **À surveiller** : l'écart entre validation (105,8 kWh) et test (181,5 kWh) : le 2e semestre 2017 est plus difficile, même pour la baseline (170 → 331 kWh), ce qui montre que l'erreur dépend fortement de la période. Le gain mesuré sur le seul 2e semestre 2017 (été et automne) ; refaire la mesure sur d'autres périodes (validation croisée temporelle) avant d'en tirer une conclusion pour l'hiver.
+\end{lstlisting}
+
+\subsection*{\code{docs/adr/002-validation.md}}
+\begin{lstlisting}
+# ADR 002 : Découpage temporel et validation
+
+Date : 09/12/2026 · Auteurs : Benlaama Issam, EL BELLAOUI Amr
+
+## Contexte
+Les données sont une série horaire (2016-2017) dont chaque valeur dépend des précédentes, et le modèle utilise la consommation passée (lags, moyennes glissantes). En production, il prévoit **le lendemain** à partir **du passé**. Une évaluation qui laisse le modèle voir des heures postérieures à celles qu'il prévoit donne des scores trop optimistes (fuite temporelle).
+
+## Options étudiées
+1. **Découpage aléatoire (train_test_split)** : le plus courant, mais des heures de test se retrouvent entre deux heures d'entraînement du même jour ; le modèle « connaît » la veille et le lendemain. Les scores sont faux.
+2. **Validation croisée temporelle (`TimeSeriesSplit`)** : plusieurs découpages successifs, toujours passé → futur ; estimation plus stable, mais plus longue et plus compliquée à expliquer.
+3. **Trois périodes fixes, dans l'ordre du temps** : entraînement sur 2016, validation sur le 1er semestre 2017 (choisir le modèle), test sur le 2e semestre 2017 (mesure finale, utilisée une seule fois).
+
+## Décision
+**Trois périodes fixes, dans l'ordre du temps (option 3)** : `DEBUT_VALIDATION = "2017-01-01"`, `DEBUT_TEST = "2017-07-01"` (`config.py`). Le modèle est choisi sur la validation, puis réentraîné sur entraînement + validation avant la mesure sur le test.
+
+Deux règles complètent le découpage pour qu'aucune information du futur n'entre dans le modèle :
+- les variables historiques ont **au moins 24 h** (`lag_24`, `lag_48`, `lag_168`, moyennes glissantes décalées de 24 h), car on prévoit jusqu'à 24 h à l'avance ;
+- le nettoyage ne bouche que les **trous de 6 h au plus** ; un trou plus long est laissé vide, et ses heures sont écartées (pas de valeur inventée).
+
+Un test automatique vérifie chacune de ces règles (`tests/test_data.py`).
+
+Raison principale : mesurer le modèle dans les conditions réelles d'usage (prévoir un futur inconnu), avec un découpage que tout le monde comprend et peut refaire.
+
+## Conséquences
+- **Facilité** : scores honnêtes, découpage reproductible et lisible dans `config.py`.
+- **Plus difficile** : une seule mesure de test, sur un seul semestre (été-automne) : elle ne dit rien de l'hiver. `TimeSeriesSplit` reste une amélioration à faire.
+- **À surveiller** : la température utilisée pour le jour prévu est la température **mesurée** ; en production, ce sera une **prévision** météo, moins précise : les erreurs réelles seront un peu plus grandes que celles du test.
+\end{lstlisting}
+
+\subsection*{\code{docs/adr/003-api-et-securite.md}}
+\begin{lstlisting}
+# ADR 003 : Contrat de l'API et protection par clé
+
+Date : 09/12/2026 · Auteurs : EL BELLAOUI Amr
+
+## Contexte
+L'interface Streamlit, et demain un tableau de bord ou une GTB, doivent obtenir la prévision d'un jour sans connaître le modèle. Il faut fixer le contrat de l'API (ce qu'on envoie, ce qu'on reçoit, les codes d'erreur) et empêcher n'importe qui de l'utiliser.
+
+## Options étudiées
+1. **Le client envoie toutes les variables** (lags, moyennes, calendrier) : l'API reste sans état, mais chaque client doit recalculer les variables exactement comme `data.py` ; une erreur côté client donne une prévision fausse sans message d'erreur.
+2. **Le client envoie seulement une date** ; l'API calcule les variables à partir de l'historique du bâtiment qu'elle charge au démarrage : contrat minimal, une seule implémentation des variables (celle de l'entraînement). Inconvénient : l'API doit avoir accès aux données.
+
+Pour la protection : clé dans l'URL (fuit dans les journaux), dans le corps (mélangée aux données), ou dans l'en-tête `X-API-Key`.
+
+## Décision
+**`POST /v1/prevision` avec `{"date": "AAAA-MM-JJ"}`** ; la réponse donne les 24 heures (prévision, consommation réelle si connue, baseline J-7), le total, le pic et la période (`test` ou `entrainement`). **Clé dans l'en-tête `X-API-Key`**, lue dans `.env` (`API_KEY`), comparée avec `secrets.compare_digest`. `GET /health` reste public.
+
+| Situation | Code |
+|---|---|
+| route inconnue | 404 |
+| clé absente ou fausse | 401 |
+| date absente, impossible (30 février) ou champ en trop | 422 |
+| date sans assez d'historique ou hors des données | 404 |
+| modèle absent (non entraîné, ou refusé par l'ADR 001) | 503 |
+| serveur sans clé configurée | 500 |
+
+Raison principale : les variables doivent être calculées par le même code qu'à l'entraînement, sinon la prévision est fausse sans que personne le voie.
+
+## Conséquences
+- **Facilité** : un client se réduit à un appel avec une date ; les codes d'erreur disent quoi corriger. Le `/v1` permet de changer le contrat plus tard (`/v2`) sans casser les clients.
+- **Plus difficile** : l'API ne prévoit que les jours présents dans les données ; pour prévoir vraiment demain, il faudra lui fournir la consommation du jour et la température prévue (nouvelle route).
+- **À surveiller** : `.env` ne doit jamais être commité ; CORS n'autorise que l'interface (`CORS_ORIGINS`).
+\end{lstlisting}
+
+\chapter{Fiche du modèle}\label{ann:fiche}
+\subsection*{\code{docs/model\_card.md}}
+\begin{lstlisting}
+# Fiche du modèle : prévision de la consommation électrique
+
+Version : 1.0.0 · Date : 21/12/2026 · Équipe : EL BELLAOUI Amr, EL YOUNESSI Soulaimane, BENLAAMA Issam, EL BERRANI Salaheddine
+
+## Ce que fait le modèle
+Pour un jour J, le modèle prévoit la consommation électrique **heure par heure** (24 valeurs en kWh) d'un immeuble de bureaux, à partir de ce que l'on sait la veille au soir. C'est le gestionnaire du bâtiment qui décide quoi en faire (décaler des usages, anticiper un pic) : le modèle n'agit sur rien. Type : régression, `HistGradientBoostingRegressor` de scikit-learn (400 itérations, taux d'apprentissage 0,05), choisi contre une régression linéaire.
+
+## Données
+- Source : jeu public **Building Data Genome Project 2** (BDG2), bâtiment `Hog_office_Betsy` (bureaux), relevés horaires réels de 2016-2017, et température extérieure du site.
+- 17 544 heures ; trous de 6 h au plus interpolés, trous plus longs et valeurs négatives écartés (`monprojet/data.py`).
+- Cible : `consommation_kwh`.
+- Variables (`FEATURES`) : `temperature`, `heure`, `jour_semaine`, `mois`, `week_end`, `ferie` (jours fériés fédéraux américains), `lag_24`, `lag_48`, `lag_168` (consommation 1, 2 et 7 jours avant), `moyenne_24h`, `moyenne_7j` (moyennes glissantes décalées de 24 h). Aucune variable n'a moins de 24 h : pas de fuite du futur.
+- Découpage dans l'ordre du temps, jamais aléatoire (ADR 002) : entraînement 2016 (8 593 h), validation 1er semestre 2017 (4 344 h), test 2e semestre 2017 (4 416 h).
+- Aucune donnée personnelle.
+
+## Performances
+Mesurées une seule fois sur la période de test (2e semestre 2017), jamais vue pendant le choix du modèle :
+
+| | MAE (kWh) | RMSE (kWh) | MAPE |
+|---|---|---|---|
+| **Gradient boosting** | **181,45** | 273,51 | 35,34 % |
+| Baseline « même heure, 7 jours avant » | 330,89 | 516,33 | 67,72 % |
+
+Sur la validation, le gradient boosting avait une MAE de 105,81 kWh, contre 142,34 kWh pour la régression linéaire et 170,36 kWh pour la baseline. L'entraînement complet prend 36 s sur un portable sans carte graphique.
+
+## Critère d'acceptation
+Le modèle n'est mis en service que s'il réduit la MAE d'au moins **10 %** face à la baseline sur le test (`SEUIL_GAIN_MAE = 0.10` dans `monprojet/config.py`, justifié dans `docs/adr/001-seuil.md`). Gain obtenu : **45,2 %**, donc accepté. Sous ce seuil, `train.py` ne sauvegarde pas le modèle et l'API ne peut pas le servir.
+
+## Comportement vérifié
+`tests/test_comportement.py` vérifie, sur un faux bureau dont on connaît le rythme, que le modèle prévoit plus le jour que la nuit, moins le samedi qu'un jour ouvré, un pic pendant les heures de bureau, le même résultat quel que soit l'ordre des colonnes, et des valeurs plausibles (positives, au plus 1,5 fois le maximum observé).
+
+## Limites
+- Un seul bâtiment et deux années : les chiffres ne se transposent pas tels quels à un autre bâtiment (le critère relatif de 10 %, lui, si).
+- Une seule période de test (été-automne 2017) : rien n'est mesuré sur l'hiver ; une validation croisée temporelle serait plus solide.
+- La température du jour prévu est la température **mesurée** ; en production, il faudrait une température **prévue**, et l'erreur serait plus grande.
+- Le modèle ne gagne pas tous les jours : le 15 août 2017, sa MAE (213,6 kWh) est un peu moins bonne que celle de la baseline (205,7 kWh) ; la soirée est mal prévue, et la MAPE reste élevée (35 %).
+- Un changement d'usage du bâtiment (travaux, télétravail, nouveaux équipements) fait dériver le modèle : il faut suivre l'erreur réelle et réentraîner.
+
+## Usage prévu
+Prévu pour : aider le gestionnaire du bâtiment ou un logiciel de gestion technique (via l'API) à anticiper la courbe de consommation d'une journée et ses pics. Ne doit pas servir à : piloter automatiquement des équipements sans contrôle humain, facturer ou contester une facture, ni prévoir un autre bâtiment sans le réentraîner et le remesurer.
 \end{lstlisting}
 
 \end{document}
